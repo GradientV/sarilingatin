@@ -46,7 +46,7 @@ Needs Node 22.18 or newer (the scripts in `scripts/` are TypeScript run directly
 
 Everything the store might change lives in `src/data/`. No component edits needed.
 
-- **`site.ts`**: name, address, phone, fax, hours, padala hours, Facebook, nav, and `SITE_URL` (the domain). The open/closed badge, hours table, footer, structured data and llms.txt all read from here.
+- **`site.ts`**: name, address, phone, fax, hours, padala hours, Facebook, nav, and `SITE_URL` (the domain). The open/closed line, hours table, footer, structured data and llms.txt all read from here.
 - **`menu.ts`**: every dish (name, description, category, tags, full/half tray price), the favorites strip, the party-tray set and lechon sizes. To change a price, edit `tray.full` / `tray.half`. Delete a dish's `tray` to keep it on the menu but off the catering price list.
 - **`story.ts`**: timeline, press links, the other Sariling Atin stores.
 - **`grocery.ts`**: the aisles on the grocery page.
@@ -55,7 +55,7 @@ Everything the store might change lives in `src/data/`. No component edits neede
 
 ### Seasonal card
 
-From September 1 to January 6 (the Filipino Christmas season), the party card on the home and catering pages turns into "Pasko na! Book your Noche Buena trays early" with a swinging parol. The rest of the year it's a general party card. It switches by itself (`src/components/PaskoCallout.tsx`).
+From September 1 to January 6 (the Filipino Christmas season), the party note on the home and catering pages reads "Book your Noche Buena trays early." The rest of the year it's a general note about party orders. It switches by itself (`src/components/PaskoCallout.tsx`).
 
 ## Photos
 
@@ -66,8 +66,6 @@ To add one:
 1. Drop the `.jpg` or `.png` into `public/images/food`, `public/images/counter` or `public/images/store`.
 2. Run `npm run images`. It writes `<name>.webp` (up to 1600 px) and `<name>-sm.webp` (up to 720 px for phones), moves the original into `images-raw/` (git-ignored, nothing is deleted), and updates `src/data/image-manifest.json` so every image gets the right width and height.
 3. Add it to `src/data/photos.ts` with alt text, then use it: `<Photo photo="yourKey" sizes="…" />`, or give a dish `photo: 'yourKey'` in `menu.ts`.
-
-Dishes without a photo show a painted name tile instead.
 
 `npm run images -- --rebuild` re-exports every original in `images-raw/` (after changing sizes or quality in the script).
 
@@ -89,6 +87,5 @@ Import the repo; `vercel.json` sets the build command (`npm run build`), output 
 ## Credits
 
 - Photos: Sariling Atin's Facebook page, used for their own website.
-- Fonts: Fraunces, Figtree and Bungee (SIL Open Font License), self-hosted via Fontsource.
-- Icons: Lucide (ISC).
-- Illustrations (sampaguita mark, banderitas, parol, balikbayan box) and the banig and capiz patterns: drawn for this site.
+- Fonts: Source Serif 4 and Hanken Grotesk (SIL Open Font License), self-hosted via Fontsource.
+- Icons: Lucide (ISC), for the menu and close buttons.

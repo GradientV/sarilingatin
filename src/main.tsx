@@ -3,11 +3,10 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import App from './App';
 // fonts are served by Vite from node_modules: no Google Fonts request, no third-party host
-import '@fontsource-variable/fraunces/soft.css'; // headlines (Fraunces with its SOFT axis)
-import '@fontsource-variable/fraunces/soft-italic.css';
-import '@fontsource-variable/figtree/wght.css'; // body text
-import '@fontsource-variable/figtree/wght-italic.css';
-import '@fontsource/bungee/latin-400.css'; // the sign-painted labels
+import '@fontsource-variable/source-serif-4/opsz.css'; // headlines (weight + optical size axes)
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '@fontsource-variable/hanken-grotesk/wght.css'; // body text
+import '@fontsource-variable/hanken-grotesk/wght-italic.css';
 import './index.css';
 
 const container = document.getElementById('root');

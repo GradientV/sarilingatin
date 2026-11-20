@@ -83,15 +83,15 @@ export const hours: DayHours[] = [
 /** the remittance (pera padala) counter keeps shorter hours, per the owner's Yelp page */
 export const remittanceHours = { label: 'Daily', open: '09:00', close: '19:00' } as const;
 
-export type NavItem = { to: string; label: string; tagalog: string };
+export type NavItem = { to: string; label: string };
 
 export const nav: NavItem[] = [
-    { to: '/menu', label: 'Menu', tagalog: 'Ulam at merienda' },
-    { to: '/catering', label: 'Catering', tagalog: 'Handaan' },
-    { to: '/grocery', label: 'Grocery', tagalog: 'Sari-sari' },
-    { to: '/padala', label: 'Padala', tagalog: 'Balikbayan box' },
-    { to: '/our-story', label: 'Our Story', tagalog: 'Kwento' },
-    { to: '/visit', label: 'Visit', tagalog: 'Bisitahin kami' }
+    { to: '/menu', label: 'Menu' },
+    { to: '/catering', label: 'Catering' },
+    { to: '/grocery', label: 'Grocery' },
+    { to: '/padala', label: 'Balikbayan & Padala' },
+    { to: '/our-story', label: 'Our Story' },
+    { to: '/visit', label: 'Visit' }
 ];
 
 /** one line used in the footer, llms.txt and the default description */

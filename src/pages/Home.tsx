@@ -1,145 +1,104 @@
-import { ArrowRight, Banknote, Clock, MapPin, Package, Phone, TrainFront } from 'lucide-react';
-import Banderitas from '@/components/brand/Banderitas';
-import BalikbayanBox from '@/components/brand/BalikbayanBox';
-import Sampaguita from '@/components/brand/Sampaguita';
-import DishCard from '@/components/DishCard';
+import FavoritesList from '@/components/FavoritesList';
 import HoursTable from '@/components/HoursTable';
 import MapFacade from '@/components/MapFacade';
-import Marquee from '@/components/Marquee';
 import PaskoCallout from '@/components/PaskoCallout';
 import PressList from '@/components/PressList';
 import Seo from '@/components/Seo';
 import StoreStatus from '@/components/StoreStatus';
-import TuroTuroSteps from '@/components/TuroTuroSteps';
-import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
-import Photo from '@/components/ui/Photo';
-import SectionHeading, { Accent } from '@/components/ui/SectionHeading';
-import Signboard from '@/components/ui/Signboard';
+import { ArrowLink, OutLink } from '@/components/ui/Arrow';
+import { ButtonLink } from '@/components/ui/Button';
+import Photo, { Backdrop } from '@/components/ui/Photo';
+import SectionHeading from '@/components/ui/SectionHeading';
 import { AISLES } from '@/data/grocery';
-import { FAVORITE_IDS, dishById, type Dish } from '@/data/menu';
+import { LECHON_SIZES, PARTY_SET, TRAY_FACTS } from '@/data/menu';
 import { remittanceHours, site } from '@/data/site';
 import { ANNIVERSARY_QUOTE } from '@/data/story';
 import { formatRange } from '@/lib/hours';
+import { money } from '@/lib/format';
 import { storeSchema } from '@/lib/schema';
 
+/** the headline and the facts on the left; on wide screens the counter photo fills the right half,
+    edge to edge. On phones the photo comes first, so the food is the first thing you see */
 function Hero() {
     return (
-        <section className="relative overflow-hidden">
-            {/* capiz windowpanes behind the photo collage on wide screens */}
-            <div aria-hidden="true" className="capiz absolute inset-y-0 right-0 hidden w-[44%] border-l-2 border-uling-900 lg:block" />
-            <Banderitas className="relative z-10" />
-
-            <div className="relative mx-auto grid max-w-7xl gap-14 px-4 pt-6 pb-20 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:pt-8 lg:pb-24">
-                <div>
-                    <Signboard>Since 2014 · 89-12 Queens Blvd</Signboard>
-                    <h1 className="mt-6 font-display-soft text-[3.3rem] leading-[0.94] font-black tracking-tight text-uling-900 sm:text-7xl xl:text-[5.6rem]">
-                        Lutong bahay, <Accent>sariling atin.</Accent>
-                    </h1>
-                    <p className="mt-4 font-sign text-[0.8rem] tracking-[0.16em] text-uling-600 uppercase">Home cooking that’s our very own</p>
-                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-uling-700 sm:text-xl">
-                        Home-style Filipino food served turo-turo style, a full Filipino grocery, party trays for every handaan, and padala to send home. All under one roof
-                        on Queens Boulevard.
+        <section className="relative border-b border-line">
+            <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+                <Photo photo="steamTable" sizes="(min-width: 1024px) 50vw, 100vw" priority className="aspect-[4/3] w-full lg:aspect-auto lg:h-full" />
+            </div>
+            <div className="shell lg:grid lg:min-h-[min(46rem,calc(100svh-7rem))] lg:grid-cols-2">
+                <div className="pt-10 pb-12 sm:pt-14 lg:self-center lg:py-20 lg:pr-14 xl:pr-20">
+                    <h1 className="display text-[2.6rem] leading-[1.02] sm:text-[3.5rem] xl:text-[4.1rem]">Filipino food, groceries and balikbayan boxes in Elmhurst</h1>
+                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">
+                        Home cooking at the turo-turo counter, party trays and whole lechon, a full Filipino grocery, and money and boxes sent home to the Philippines.
+                        Family-run on Queens Boulevard since 2014.
                     </p>
-                    <div className="mt-8 flex flex-wrap gap-3">
-                        <ButtonLink to="/menu" size="lg">
-                            See what’s cooking <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                    <div className="mt-9 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+                        <ButtonLink to="/menu" size="lg" className="max-sm:px-3">
+                            See the menu
                         </ButtonLink>
-                        <ButtonLink to="/catering" variant="gold" size="lg">
-                            Order party trays
+                        <ButtonLink to="/catering" variant="outline" size="lg" className="max-sm:px-3">
+                            Party trays
                         </ButtonLink>
                     </div>
-                    <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t-2 border-dashed border-uling-300 pt-6 text-[0.95rem] text-uling-800">
-                        <StoreStatus tone="light" />
-                        <span className="inline-flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-pula-600" aria-hidden="true" /> Elmhurst, Queens
-                        </span>
-                        <span>Dine-in · Take-out · Catering</span>
-                    </div>
+                    <dl className="mt-12 flex flex-col gap-x-10 gap-y-5 border-t border-line pt-6 text-[0.98rem] sm:flex-row sm:flex-wrap">
+                        <div>
+                            <dt className="label">Store hours</dt>
+                            <dd className="mt-1.5 text-ink-2">
+                                <StoreStatus />
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="label">Padala counter</dt>
+                            <dd className="mt-1.5 text-ink-2 tabular-nums">Daily {formatRange(remittanceHours)}</dd>
+                        </div>
+                        <div>
+                            <dt className="label">Address</dt>
+                            <dd className="mt-1.5">
+                                <a href={site.links.directions} target="_blank" rel="noreferrer" className="text-ink-2 hover:text-red-600 hover:underline">
+                                    {site.address.street}, {site.address.city}
+                                </a>
+                            </dd>
+                        </div>
+                    </dl>
                 </div>
-
-                <HeroCollage />
             </div>
         </section>
     );
 }
 
-/** three photos framed like the panes of a narra-wood capiz window */
-function HeroCollage() {
+function Counter() {
     return (
-        <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-            <div className="grid aspect-[5/6] grid-cols-5 grid-rows-6 gap-2.5 rounded-[32px] border-2 border-uling-900 bg-[#7a5634] p-2.5 shadow-sign-lg">
-                <Photo
-                    photo="lechonBellyRolls"
-                    sizes="(min-width: 1024px) 28vw, 56vw"
-                    priority
-                    className="col-span-3 row-span-6 h-full w-full rounded-l-[24px] rounded-r-md border-2 border-uling-900"
-                />
-                <Photo photo="porkBbq" sizes="(min-width: 1024px) 18vw, 38vw" eager className="col-span-2 row-span-3 h-full w-full rounded-tr-[24px] rounded-l-md rounded-br-md border-2 border-uling-900" />
-                <Photo photo="steamTableBbq" sizes="(min-width: 1024px) 18vw, 38vw" eager className="col-span-2 row-span-3 h-full w-full rounded-br-[24px] rounded-l-md rounded-tr-md border-2 border-uling-900" />
-            </div>
-            <div className="absolute top-8 -left-3 -rotate-6 sm:-left-6">
-                <Signboard tone="red">Turo-turo!</Signboard>
-            </div>
-            <div className="absolute right-4 -bottom-6 rotate-2 rounded-2xl border-2 border-uling-900 bg-gata-50 px-4 py-3 shadow-sign sm:right-8">
-                <p className="font-sign text-[0.6rem] tracking-[0.14em] text-pula-600 uppercase">Paborito</p>
-                <p className="font-display-soft text-lg leading-tight font-black">Lechon belly &amp; pork BBQ</p>
-            </div>
-            <Sampaguita className="absolute -top-7 -right-3 h-20 w-20 rotate-12 drop-shadow-[0_6px_10px_rgb(33_23_20/0.25)]" />
-        </div>
-    );
-}
-
-function TuroTuro() {
-    return (
-        <section aria-labelledby="turo-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-            <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-                <SectionHeading
-                    id="turo-title"
-                    eyebrow="Turo-turo · Point-point"
-                    title={
-                        <>
-                            Point at what looks good. <Accent>Kain na!</Accent>
-                        </>
-                    }
-                    intro="Turo-turo literally means “point point.” Every day our kitchen fills the counter with home-style dishes, cooked the way they are at home and at every carinderia back in the Philippines. Walk up, point, and eat."
-                />
-                <figure className="relative">
-                    <Photo photo="steamTable" sizes="(min-width: 1024px) 42vw, 92vw" className="aspect-[4/3] w-full rounded-3xl border-2 border-uling-900 shadow-sign-lg" />
-                    <figcaption className="absolute -bottom-4 left-5 -rotate-2">
-                        <Signboard tone="cream">The counter changes every day</Signboard>
-                    </figcaption>
-                </figure>
-            </div>
-            <TuroTuroSteps className="mt-16" />
-        </section>
-    );
-}
-
-function Favorites() {
-    const dishes = FAVORITE_IDS.map(dishById).filter((dish): dish is Dish => Boolean(dish));
-
-    return (
-        <section aria-labelledby="favorites-title" className="relative border-y-2 border-uling-900 bg-gata-200/70 py-20 lg:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-                <div className="flex flex-wrap items-end justify-between gap-6">
-                    <SectionHeading
-                        id="favorites-title"
-                        eyebrow="Mga paborito · Favorites"
-                        title={
-                            <>
-                                The dishes people <Accent>keep coming back for</Accent>
-                            </>
-                        }
-                        intro="The ones our regulars order again and again, and the ones reviewers keep bringing up."
-                    />
-                    <ButtonLink to="/menu" variant="cream">
-                        The whole menu <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </ButtonLink>
+        <section aria-labelledby="counter-title" className="shell py-20 lg:py-28">
+            <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+                <div className="lg:col-span-5">
+                    <div className="lg:sticky lg:top-28">
+                        <SectionHeading
+                            id="counter-title"
+                            title="Home cooking, served turo-turo style"
+                            intro={
+                                <p>
+                                    Turo-turo means “point point.” Walk up to the counter, point at what looks good, and make it a meal of one, two or three dishes with rice or
+                                    noodles. The trays change through the day, and prices are posted at the counter.
+                                </p>
+                            }
+                        >
+                            <ArrowLink to="/menu">See every dish</ArrowLink>
+                        </SectionHeading>
+                    </div>
                 </div>
-                <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    {dishes.map((dish, index) => (
-                        <DishCard key={dish.id} dish={dish} toneIndex={index} />
-                    ))}
+                <div className="lg:col-span-7">
+                    <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                        <figure>
+                            <Photo photo="porkBbq" sizes="(min-width: 1024px) 28vw, 46vw" className="aspect-[4/5] w-full" />
+                            <figcaption className="mt-2.5 text-[0.88rem] text-ink-3">Pork BBQ on the grill</figcaption>
+                        </figure>
+                        <figure>
+                            <Photo photo="lechonBellyRolls" sizes="(min-width: 1024px) 28vw, 46vw" className="aspect-[4/5] w-full" />
+                            <figcaption className="mt-2.5 text-[0.88rem] text-ink-3">Lechon belly, rolled with lemongrass</figcaption>
+                        </figure>
+                    </div>
+                    <h3 className="mt-14 label">What regulars order</h3>
+                    <FavoritesList className="mt-4" />
                 </div>
             </div>
         </section>
@@ -148,93 +107,43 @@ function Favorites() {
 
 function Catering() {
     const facts = [
-        { value: '$449', label: '+ tax for the 12-tray party set' },
-        { value: '10–15', label: 'people fed by one full tray' },
-        { value: 'Half', label: 'trays for smaller get-togethers' }
+        { term: 'Party tray set', detail: `${PARTY_SET.trays} trays for ${money(PARTY_SET.price)}, plus tax` },
+        { term: 'One full tray', detail: `Feeds about ${TRAY_FACTS.feeds}` },
+        { term: 'Whole lechon', detail: `${LECHON_SIZES.map((size) => size.weight).join(' or ')}, market price` }
     ];
 
     return (
-        <section aria-labelledby="catering-title" className="relative overflow-hidden bg-pula-700 py-20 text-gata-100 lg:py-28">
-            <div aria-hidden="true" className="banig pointer-events-none absolute inset-0 text-pula-900/40" />
-            <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center">
-                <div>
+        <section aria-labelledby="catering-title" className="bg-paper-2">
+            <div className="shell grid gap-12 py-20 lg:grid-cols-12 lg:gap-10 lg:py-28">
+                <figure className="lg:col-span-6">
+                    <div className="lg:sticky lg:top-28">
+                        <Photo photo="handaanSpread" sizes="(min-width: 1024px) 46vw, 92vw" className="aspect-[3/2] w-full" />
+                        <figcaption className="mt-2.5 text-[0.88rem] text-ink-3">A party spread: lechon, fried bangus, kinilaw and pancit</figcaption>
+                    </div>
+                </figure>
+                <div className="lg:col-span-5 lg:col-start-8">
                     <SectionHeading
                         id="catering-title"
-                        inverted
-                        eyebrow="Handaan · Catering"
-                        title={
-                            <>
-                                Having a party? <Accent tone="gold">Kami na ang bahala.</Accent>
-                            </>
+                        title="Party trays and whole lechon for your next handaan"
+                        intro={
+                            <p>
+                                More than 70 dishes by the full or half tray, a 12-tray party set, and whole roast pig. Plan your order here, then call it in and pick it up in
+                                Elmhurst.
+                            </p>
                         }
-                        intro="Leave it to us. Pick from more than 70 dishes by the full or half tray, go big with the 12-tray party set, or make it a fiesta with a whole lechon."
-                    />
-                    <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+                    >
+                        <ButtonLink to="/catering">Plan your trays</ButtonLink>
+                        <OutLink href={`tel:${site.phone.tel}`}>Call {site.phone.display}</OutLink>
+                    </SectionHeading>
+                    <dl className="mt-12 border-t border-line">
                         {facts.map((fact) => (
-                            <li key={fact.label} className="rounded-2xl border-2 border-uling-900 bg-gata-50 p-4 text-uling-900 shadow-sign">
-                                <p className="font-display-soft text-3xl leading-none font-black whitespace-nowrap text-pula-700">{fact.value}</p>
-                                <p className="mt-2 text-sm leading-snug font-semibold text-uling-700">{fact.label}</p>
-                            </li>
+                            <div key={fact.term} className="grid gap-1 border-b border-line py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                                <dt className="font-semibold">{fact.term}</dt>
+                                <dd className="text-ink-2 tabular-nums">{fact.detail}</dd>
+                            </div>
                         ))}
-                    </ul>
-                    <div className="mt-8 flex flex-wrap gap-3">
-                        <ButtonLink to="/catering" variant="gold" size="lg">
-                            Plan your trays <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                        </ButtonLink>
-                        <ButtonAnchor href={`tel:${site.phone.tel}`} variant="cream" size="lg">
-                            <Phone className="h-4 w-4" aria-hidden="true" /> {site.phone.display}
-                        </ButtonAnchor>
-                    </div>
-                </div>
-
-                <div className="relative grid grid-cols-2 gap-4">
-                    <Photo photo="handaanSpread" sizes="(min-width: 1024px) 44vw, 92vw" className="col-span-2 aspect-[16/10] w-full rounded-3xl border-2 border-uling-900 shadow-sign-lg" />
-                    <Photo photo="grilledSquid" sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-square w-full rounded-3xl border-2 border-uling-900 shadow-sign" />
-                    <Photo photo="lechonWhole" sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-square w-full rounded-3xl border-2 border-uling-900 shadow-sign" />
-                </div>
-            </div>
-
-            <div className="relative mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-                <PaskoCallout />
-            </div>
-        </section>
-    );
-}
-
-function Grocery() {
-    return (
-        <section aria-labelledby="grocery-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-            <div className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-                <div className="grid grid-cols-2 grid-rows-2 gap-4">
-                    <Photo photo="grocerySauces" sizes="(min-width: 1024px) 22vw, 46vw" className="row-span-2 h-full min-h-80 w-full rounded-3xl border-2 border-uling-900 shadow-sign" />
-                    <Photo photo="grocerySnacks" sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-[4/3] h-full w-full rounded-3xl border-2 border-uling-900 shadow-sign" />
-                    <Photo photo="groceryFridge" sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-[4/3] h-full w-full rounded-3xl border-2 border-uling-900 shadow-sign" />
-                </div>
-                <div>
-                    <SectionHeading
-                        id="grocery-title"
-                        eyebrow="Sari-sari · Grocery"
-                        title={
-                            <>
-                                A little piece of <Accent>home</Accent>, aisle by aisle
-                            </>
-                        }
-                        intro="When the store opened in 2014 it was the first Filipino grocery on the south side of Queens Blvd. Come for lunch, leave with a bag full of the things you can’t find anywhere else."
-                    />
-                    <ul className="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                        {AISLES.map((aisle) => (
-                            <li key={aisle.id} className="flex items-baseline gap-3 border-b border-dashed border-uling-300 pb-3">
-                                <Sampaguita className="h-5 w-5 shrink-0 translate-y-1" />
-                                <span>
-                                    <span className="font-display-soft text-lg font-black italic">{aisle.tagalog}</span>
-                                    <span className="ml-2 text-sm text-uling-600">{aisle.english}</span>
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                    <ButtonLink to="/grocery" variant="cream" className="mt-8">
-                        What’s on the shelves <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </ButtonLink>
+                    </dl>
+                    <PaskoCallout className="mt-12" />
                 </div>
             </div>
         </section>
@@ -243,45 +152,113 @@ function Grocery() {
 
 function Padala() {
     return (
-        <section aria-labelledby="padala-title" className="relative overflow-hidden border-y-2 border-uling-900 bg-dagat-800 py-20 text-dagat-50 lg:py-28">
-            <div aria-hidden="true" className="banig pointer-events-none absolute inset-0 text-dagat-900/50" />
-            <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-                <div>
+        <section aria-labelledby="padala-title" className="on-dark relative isolate overflow-hidden bg-night text-white/78">
+            {/* softened so the signs read as texture, not as words or numbers */}
+            <Backdrop photo="woodsideStorefront" position="50% 36%" className="scale-110 opacity-[0.28] blur-[6px]" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/85 to-night/35" />
+            <div className="shell grid gap-14 py-20 lg:grid-cols-12 lg:gap-10 lg:py-28">
+                <div className="lg:col-span-6">
                     <SectionHeading
                         id="padala-title"
-                        inverted
-                        eyebrowTone="gold"
-                        eyebrow="Padala · Send home"
-                        title={
-                            <>
-                                Send love <Accent tone="gold">home.</Accent>
-                            </>
+                        title="Balikbayan boxes and money, sent home to the Philippines"
+                        intro={
+                            <p>
+                                For a lot of families, padala is how the story starts. Drop off your balikbayan box or have us pick it up, and send money to family from the
+                                counter inside the store.
+                            </p>
                         }
-                        intro="For a lot of families, padala is how the story starts. Send money to the Philippines from our remittance counter, and drop off or schedule pick-up for your balikbayan box, right here in Elmhurst."
-                    />
-                    <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-                        <li className="rounded-2xl border-2 border-uling-900 bg-gata-50 p-5 text-uling-900 shadow-sign">
-                            <Banknote className="h-7 w-7 text-dagat-700" aria-hidden="true" />
-                            <p className="mt-3 font-display-soft text-xl font-black">Pera padala</p>
-                            <p className="mt-1 text-sm text-uling-700">Money remittance to the Philippines.</p>
-                            <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-dagat-700">
-                                <Clock className="h-4 w-4" aria-hidden="true" /> Daily {formatRange(remittanceHours)}
-                            </p>
-                        </li>
-                        <li className="rounded-2xl border-2 border-uling-900 bg-gata-50 p-5 text-uling-900 shadow-sign">
-                            <Package className="h-7 w-7 text-dagat-700" aria-hidden="true" />
-                            <p className="mt-3 font-display-soft text-xl font-black">Balikbayan box</p>
-                            <p className="mt-1 text-sm text-uling-700">Drop-off and pick-up with ATLAS Express Padala.</p>
-                            <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-dagat-700">
-                                <Phone className="h-4 w-4" aria-hidden="true" /> Tumawag lang po: call us
-                            </p>
-                        </li>
-                    </ul>
-                    <ButtonLink to="/padala" variant="gold" className="mt-8">
-                        How padala works <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </ButtonLink>
+                    >
+                        <ButtonLink to="/padala">Balikbayan box details</ButtonLink>
+                        <OutLink href={`tel:${site.phone.tel}`}>Call for rates</OutLink>
+                    </SectionHeading>
                 </div>
-                <BalikbayanBox className="mx-auto w-full max-w-md drop-shadow-[0_18px_30px_rgb(15_35_80/0.45)]" />
+                <div className="grid gap-10 sm:grid-cols-2 lg:col-span-5 lg:col-start-8 lg:self-end">
+                    <div className="border-t border-white/25 pt-5">
+                        <h3 className="text-[1.6rem]">Balikbayan boxes</h3>
+                        <p className="mt-2 leading-relaxed">Drop-off and pick-up with ATLAS Express Padala. Ask us about box sizes, rates and shipping schedules before you pack.</p>
+                    </div>
+                    <div className="border-t border-white/25 pt-5">
+                        <h3 className="text-[1.6rem]">Pera padala</h3>
+                        <p className="mt-2 leading-relaxed">
+                            Money sent to family in the Philippines from our remittance counter, open <span className="tabular-nums">daily {formatRange(remittanceHours)}</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function Grocery() {
+    return (
+        <section aria-labelledby="grocery-title" className="shell py-20 lg:py-28">
+            <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+                {/* the photos stretch to the height of the text beside them. They're absolutely placed
+                    inside their cells, so their own proportions never push the rows taller */}
+                <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-6">
+                    <div className="relative row-span-2 min-h-[30rem]">
+                        <Photo photo="grocerySauces" sizes="(min-width: 1024px) 24vw, 46vw" className="absolute inset-0 h-full w-full" />
+                    </div>
+                    <div className="relative">
+                        <Photo photo="grocerySnacks" sizes="(min-width: 1024px) 24vw, 46vw" className="absolute inset-0 h-full w-full" />
+                    </div>
+                    <div className="relative">
+                        <Photo photo="groceryFridge" sizes="(min-width: 1024px) 24vw, 46vw" className="absolute inset-0 h-full w-full" />
+                    </div>
+                </div>
+                <div className="lg:col-span-5 lg:col-start-8 lg:self-center">
+                    <SectionHeading
+                        id="grocery-title"
+                        title="A full Filipino grocery, aisle by aisle"
+                        intro={
+                            <p>
+                                When the store opened in 2014 it was the first Filipino grocery on the south side of Queens Blvd. Come for lunch and leave with the things you
+                                can’t find anywhere else.
+                            </p>
+                        }
+                    >
+                        <ArrowLink to="/grocery">What’s on the shelves</ArrowLink>
+                    </SectionHeading>
+                    <ul className="mt-10 border-t border-line">
+                        {AISLES.map((aisle) => (
+                            <li key={aisle.id} className="grid gap-x-6 gap-y-0.5 border-b border-line-2 py-3 sm:grid-cols-[10.5rem_1fr]">
+                                <span className="font-semibold">{aisle.english}</span>
+                                <span className="text-ink-3">{aisle.examples.slice(0, 3).join(', ')}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function Story() {
+    return (
+        <section aria-labelledby="story-title" className="border-t border-line">
+            <div className="shell grid gap-12 py-20 lg:grid-cols-12 lg:gap-10 lg:py-28">
+                <figure className="lg:col-span-5">
+                    <Photo photo="elmhurstCounter" sizes="(min-width: 1024px) 38vw, 92vw" className="aspect-[4/5] w-full" />
+                    <figcaption className="mt-2.5 text-[0.88rem] text-ink-3">The counter at 89-12 Queens Blvd</figcaption>
+                </figure>
+                <div className="lg:col-span-6 lg:col-start-7 lg:self-center">
+                    <SectionHeading
+                        id="story-title"
+                        title="“Sariling atin” means “our very own”"
+                        intro={
+                            <p>
+                                Nilo and Rose Concepcion opened their first store in Toms River, New Jersey, in 2007. Seven years later a relative told them about an empty storefront
+                                on Queens Blvd, and on April 5, 2014, more than 700 people came through on opening day. The family has been feeding Elmhurst ever since.
+                            </p>
+                        }
+                    >
+                        <ArrowLink to="/our-story">Read the family’s story</ArrowLink>
+                    </SectionHeading>
+                    <blockquote className="mt-12 border-l-2 border-red-600 pl-6">
+                        <p className="display text-[1.5rem] leading-snug -indent-[0.42em] sm:text-[1.7rem]">“{ANNIVERSARY_QUOTE.text}”</p>
+                        <footer className="mt-3 text-[0.92rem] text-ink-3">{ANNIVERSARY_QUOTE.source}</footer>
+                    </blockquote>
+                </div>
             </div>
         </section>
     );
@@ -289,49 +266,12 @@ function Padala() {
 
 function Press() {
     return (
-        <section aria-labelledby="press-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-            <SectionHeading
-                id="press-title"
-                align="center"
-                eyebrow="Napabalita · In the news"
-                title={
-                    <>
-                        New York <Accent>took notice</Accent>
-                    </>
-                }
-                intro="From our first few months on the boulevard to today."
-            />
-            <PressList className="mt-12" />
-        </section>
-    );
-}
-
-function Story() {
-    return (
-        <section aria-labelledby="story-title" className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid overflow-hidden rounded-[32px] border-2 border-uling-900 bg-gata-50 shadow-sign-lg lg:grid-cols-2">
-                <Photo
-                    photo="elmhurstCounter"
-                    sizes="(min-width: 1024px) 46vw, 92vw"
-                    className="aspect-[4/3] w-full border-b-2 border-uling-900 lg:aspect-auto lg:h-full lg:border-r-2 lg:border-b-0"
-                />
-                <div className="p-8 sm:p-12">
-                    <Signboard>Kwento · Our story</Signboard>
-                    <h2 id="story-title" className="mt-5 font-display-soft text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl">
-                        “Sariling atin” means <Accent>our very own.</Accent>
-                    </h2>
-                    <p className="mt-5 text-lg leading-relaxed text-uling-700">
-                        Nilo and Rose Concepcion opened their first store in Toms River, New Jersey in 2007. Seven years later a relative told them about an empty storefront on Queens
-                        Blvd, and on April 5, 2014, more than 700 people showed up on opening day. The family has been feeding Elmhurst ever since.
-                    </p>
-                    <blockquote className="mt-6 border-l-4 border-dilaw-400 pl-5">
-                        <p className="font-display-soft text-xl leading-snug font-bold text-uling-900 italic">“{ANNIVERSARY_QUOTE.text}”</p>
-                        <footer className="mt-2 text-sm text-uling-600">{ANNIVERSARY_QUOTE.source}</footer>
-                    </blockquote>
-                    <ButtonLink to="/our-story" variant="ink" className="mt-8">
-                        Read our story <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </ButtonLink>
-                </div>
+        <section aria-labelledby="press-title" className="bg-paper-2">
+            <div className="shell grid gap-10 py-20 lg:grid-cols-12 lg:py-24">
+                <h2 id="press-title" className="display text-[2.2rem] sm:text-[2.6rem] lg:col-span-4">
+                    New York has been writing about us since 2014
+                </h2>
+                <PressList className="lg:col-span-8" />
             </div>
         </section>
     );
@@ -339,43 +279,21 @@ function Story() {
 
 function Visit() {
     return (
-        <section aria-labelledby="visit-title" className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:pt-28">
-            <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr]">
-                <div>
+        <section aria-labelledby="visit-title" className="shell py-20 lg:py-28">
+            <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+                <div className="lg:col-span-5">
                     <SectionHeading
                         id="visit-title"
-                        eyebrow="Bisitahin kami · Visit"
-                        title={
-                            <>
-                                Tuloy po <Accent>kayo!</Accent>
-                            </>
-                        }
-                        intro="Come on in. We’re on the south side of Queens Blvd, across from Queens Center mall."
+                        title={'89-12 Queens Blvd, across from Queens Center'}
+                        intro={<p>On the south side of the boulevard in Elmhurst. Take the M or R train to Woodhaven Blvd and walk a few minutes west.</p>}
                     />
-                    <div className="mt-8 rounded-2xl border-2 border-uling-900 bg-gata-50 p-5 shadow-sign">
-                        <HoursTable />
-                        <p className="mt-3 px-2 text-sm text-uling-600">Padala counter: daily {formatRange(remittanceHours)}</p>
-                    </div>
-                    <ul className="mt-6 space-y-3 text-[0.98rem]">
-                        <li className="flex gap-3">
-                            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-pula-600" aria-hidden="true" />
-                            <span>
-                                {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}
-                            </span>
-                        </li>
-                        <li className="flex gap-3">
-                            <TrainFront className="mt-0.5 h-5 w-5 shrink-0 text-pula-600" aria-hidden="true" />
-                            <span>{site.transit[0].detail}</span>
-                        </li>
-                        <li className="flex gap-3">
-                            <Phone className="mt-0.5 h-5 w-5 shrink-0 text-pula-600" aria-hidden="true" />
-                            <a href={`tel:${site.phone.tel}`} className="font-bold hover:text-pula-700">
-                                {site.phone.display}
-                            </a>
-                        </li>
-                    </ul>
+                    <HoursTable className="mt-9" />
+                    <p className="mt-4 text-[0.95rem] text-ink-3 tabular-nums">Padala counter: daily {formatRange(remittanceHours)}</p>
+                    <p className="mt-8">
+                        <OutLink href={`tel:${site.phone.tel}`}>Call {site.phone.display}</OutLink>
+                    </p>
                 </div>
-                <MapFacade className="min-h-[26rem]" />
+                <MapFacade className="min-h-[26rem] lg:col-span-7" />
             </div>
         </section>
     );
@@ -386,14 +304,12 @@ export default function Home() {
         <>
             <Seo pageId="home" schema={storeSchema()} />
             <Hero />
-            <Marquee />
-            <TuroTuro />
-            <Favorites />
+            <Counter />
             <Catering />
-            <Grocery />
             <Padala />
-            <Press />
+            <Grocery />
             <Story />
+            <Press />
             <Visit />
         </>
     );

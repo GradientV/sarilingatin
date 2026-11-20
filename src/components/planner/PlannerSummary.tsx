@@ -1,7 +1,7 @@
-// "Ang listahan ko" (my list): what's been added, quantities, the estimated
-// subtotal, and the ways to place the order (call, or copy the list first).
-import { useState, type ReactNode } from 'react';
-import { Check, ClipboardList, Copy, Minus, Phone, Plus, Trash2 } from 'lucide-react';
+// "My list": what's been added, quantities, the estimated subtotal, and the ways to
+// place the order (call, or copy the list first). While the saved list is being read
+// back it says so, instead of flashing "nothing yet".
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { buttonClasses } from '@/components/ui/Button';
 import { TRAY_FACTS } from '@/data/menu';
 import { site } from '@/data/site';
@@ -33,15 +33,30 @@ async function copyToClipboard(text: string): Promise<boolean> {
     }
 }
 
+const stepButton = 'grid h-9 w-9 place-items-center text-lg leading-none text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink';
+
 type Props = {
     className?: string;
-    /** shown at the right of the header instead of the Tagalog label (the dialog's close button) */
+    /** shown at the right of the header instead of the item count (the dialog's close button) */
     headerAction?: ReactNode;
 };
 
 export default function PlannerSummary({ className, headerAction }: Props) {
-    const { items, count, subtotal, hasPhoneQuotes, setQty, remove, clear } = usePlanner();
+    const { items, count, subtotal, hasPhoneQuotes, ready, lastAdded, setQty, remove, clear } = usePlanner();
     const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle');
+    const listRef = useRef<HTMLUListElement>(null);
+
+    // when something is added, scroll the list (not the page) so its row is in view while it lights up
+    useEffect(() => {
+        const list = listRef.current;
+        if (!lastAdded.n || !list) return;
+        const row = [...list.children].find((child): child is HTMLElement => child instanceof HTMLElement && child.dataset.key === lastAdded.key);
+        if (!row) return;
+        const top = row.offsetTop;
+        const bottom = top + row.offsetHeight;
+        if (top < list.scrollTop) list.scrollTo({ top, behavior: 'smooth' });
+        else if (bottom > list.scrollTop + list.clientHeight) list.scrollTo({ top: bottom - list.clientHeight, behavior: 'smooth' });
+    }, [lastAdded]);
 
     async function copy() {
         const ok = await copyToClipboard(orderText(items));
@@ -50,52 +65,52 @@ export default function PlannerSummary({ className, headerAction }: Props) {
     }
 
     return (
-        <div className={cn('overflow-hidden rounded-3xl border-2 border-uling-900 bg-gata-50 shadow-sign-lg', className)}>
-            <div className="flex items-center justify-between gap-3 border-b-2 border-uling-900 bg-pula-600 px-5 py-4 text-gata-50">
-                <h3 className="flex items-center gap-2 font-display-soft text-2xl font-black">
-                    <ClipboardList className="h-5 w-5 text-dilaw-300" aria-hidden="true" />
-                    My list
-                </h3>
-                {headerAction ?? <span className="font-sign text-[0.65rem] tracking-[0.14em] text-dilaw-200 uppercase">Ang listahan ko</span>}
+        <div className={cn('border border-line bg-white', className)}>
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+                <h3 className="display text-[1.6rem]">My list</h3>
+                {headerAction ??
+                    (items.length > 0 && (
+                        <span className="text-[0.9rem] text-ink-3 tabular-nums">
+                            {count} item{count === 1 ? '' : 's'}
+                        </span>
+                    ))}
             </div>
 
-            {items.length === 0 ? (
-                <div className="px-5 py-8 text-center">
-                    <p className="font-display-soft text-xl font-bold">Wala pa. Nothing yet!</p>
-                    <p className="mt-2 text-sm text-uling-600">Add trays, the party set or a lechon, and they’ll show up here with an estimated total.</p>
+            {!ready ? (
+                <output className="block space-y-3 px-5 py-7">
+                    <span className="sr-only">Loading your saved list</span>
+                    <span aria-hidden="true" className="block h-4 w-3/4 animate-pulse bg-paper-2" />
+                    <span aria-hidden="true" className="block h-4 w-1/2 animate-pulse bg-paper-2" />
+                </output>
+            ) : items.length === 0 ? (
+                <div className="px-5 py-7">
+                    <p className="font-semibold">Nothing on your list yet.</p>
+                    <p className="mt-1.5 text-[0.93rem] leading-relaxed text-ink-3">Add trays, the party set or a lechon, and they’ll show up here with an estimated total.</p>
                 </div>
             ) : (
                 <>
-                    <ul className="max-h-[46vh] divide-y divide-dashed divide-uling-300 overflow-y-auto px-5 lg:max-h-[30vh]">
+                    <ul ref={listRef} className="relative max-h-[46vh] overflow-y-auto lg:max-h-[34vh]">
                         {items.map((item) => (
-                            <li key={item.key} className="py-3.5">
+                            <li
+                                key={lastAdded.key === item.key ? `${item.key}:${lastAdded.n}` : item.key}
+                                data-key={item.key}
+                                className={cn('border-b border-line-2 px-5 py-4 last:border-0', lastAdded.key === item.key && lastAdded.n > 0 && 'animate-highlight')}
+                            >
                                 <div className="flex items-start justify-between gap-3">
-                                    <p className="leading-snug font-bold text-uling-900">{lineLabel(item)}</p>
-                                    <button
-                                        type="button"
-                                        onClick={() => remove(item.key)}
-                                        className="shrink-0 rounded-md p-1 text-uling-500 hover:bg-pula-50 hover:text-pula-700"
-                                        aria-label={`Remove ${lineLabel(item)}`}
-                                    >
-                                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                    </button>
+                                    <p className="leading-snug font-semibold">{lineLabel(item)}</p>
+                                    <span className="shrink-0 text-[0.95rem] font-semibold tabular-nums">{priceNote(item)}</span>
                                 </div>
                                 {item.kind === 'party' && (
-                                    <ul className="mt-1.5 space-y-0.5 text-xs leading-snug text-uling-600">
+                                    <ul className="mt-1.5 space-y-0.5 text-[0.82rem] leading-snug text-ink-3">
                                         {partyLines(item.picks).map((line) => (
                                             <li key={line}>{line}</li>
                                         ))}
                                     </ul>
                                 )}
-                                <div className="mt-2.5 flex items-center justify-between gap-3">
-                                    <div className="flex items-center rounded-lg border-2 border-uling-900 bg-gata-100">
-                                        <button
-                                            type="button"
-                                            onClick={() => setQty(item.key, item.qty - 1)}
-                                            className="grid h-8 w-8 place-items-center hover:bg-gata-200"
-                                            aria-label={`One fewer: ${lineLabel(item)}`}
-                                        >
-                                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                                <div className="mt-3 flex items-center justify-between gap-3">
+                                    <div className="flex items-center border border-line">
+                                        <button type="button" onClick={() => setQty(item.key, item.qty - 1)} className={stepButton} aria-label={`One fewer: ${lineLabel(item)}`}>
+                                            <span aria-hidden="true">−</span>
                                         </button>
                                         <input
                                             type="number"
@@ -108,56 +123,55 @@ export default function PlannerSummary({ className, headerAction }: Props) {
                                                 if (Number.isFinite(next) && next >= 1) setQty(item.key, next);
                                             }}
                                             aria-label={`Quantity: ${lineLabel(item)}`}
-                                            className="h-8 w-12 [appearance:textfield] border-x-2 border-uling-900 bg-gata-50 text-center text-sm font-bold tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                            className="h-9 w-12 [appearance:textfield] border-x border-line bg-white text-center text-[0.95rem] font-semibold tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                         />
-                                        <button
-                                            type="button"
-                                            onClick={() => setQty(item.key, item.qty + 1)}
-                                            className="grid h-8 w-8 place-items-center hover:bg-gata-200"
-                                            aria-label={`One more: ${lineLabel(item)}`}
-                                        >
-                                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <button type="button" onClick={() => setQty(item.key, item.qty + 1)} className={stepButton} aria-label={`One more: ${lineLabel(item)}`}>
+                                            <span aria-hidden="true">+</span>
                                         </button>
                                     </div>
-                                    <span className="text-sm font-bold text-uling-900 tabular-nums">{priceNote(item)}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => remove(item.key)}
+                                        className="text-[0.9rem] text-ink-3 underline underline-offset-4 hover:text-red-600"
+                                        aria-label={`Remove ${lineLabel(item)}`}
+                                    >
+                                        Remove
+                                    </button>
                                 </div>
                             </li>
                         ))}
                     </ul>
 
-                    <div className="border-t-2 border-uling-900 bg-gata-100 px-5 py-4">
+                    <div className="border-t border-line bg-paper px-5 py-4">
                         <div className="flex items-baseline justify-between gap-3">
                             <span className="font-semibold">
                                 Estimated subtotal
-                                <span className="block text-xs font-medium text-uling-600">
-                                    {count} item{count === 1 ? '' : 's'}, before tax
-                                </span>
+                                <span className="block text-[0.82rem] font-normal text-ink-3">Before tax</span>
                             </span>
-                            <span className="font-display-soft text-3xl font-black text-pula-700 tabular-nums">{moneyExact(subtotal)}</span>
+                            <span className="display text-[1.9rem] tabular-nums">{moneyExact(subtotal)}</span>
                         </div>
-                        {hasPhoneQuotes && <p className="mt-2 text-xs text-uling-700">Plus the items marked “market price” or “price by phone,” quoted when you call.</p>}
+                        {hasPhoneQuotes && <p className="mt-2 text-[0.82rem] text-ink-3">Plus the items marked “market price” or “price by phone,” quoted when you call.</p>}
                     </div>
                 </>
             )}
 
-            <div className="space-y-3 border-t-2 border-uling-900 px-5 py-5">
-                <a href={`tel:${site.phone.tel}`} className={buttonClasses({ variant: 'red', size: 'md', className: 'w-full' })}>
-                    <Phone className="h-4 w-4" aria-hidden="true" /> Call to order: {site.phone.display}
+            <div className="space-y-3 border-t border-line px-5 py-5">
+                <a href={`tel:${site.phone.tel}`} className={buttonClasses({ className: 'w-full' })}>
+                    Call to order: {site.phone.display}
                 </a>
-                {items.length > 0 && (
+                {ready && items.length > 0 && (
                     <div className="flex gap-2">
-                        <button type="button" onClick={copy} className={buttonClasses({ variant: 'cream', size: 'sm', className: 'flex-1' })}>
-                            {copied === 'done' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-                            {copied === 'done' ? 'Copied!' : copied === 'failed' ? 'Couldn’t copy' : 'Copy my list'}
+                        <button type="button" onClick={copy} className={buttonClasses({ variant: 'outline', size: 'sm', className: 'flex-1' })}>
+                            {copied === 'done' ? 'Copied' : copied === 'failed' ? 'Couldn’t copy' : 'Copy my list'}
                         </button>
-                        <button type="button" onClick={clear} className={buttonClasses({ variant: 'cream', size: 'sm' })}>
+                        <button type="button" onClick={clear} className={buttonClasses({ variant: 'outline', size: 'sm' })}>
                             Clear
                         </button>
                     </div>
                 )}
-                <p className="text-xs leading-relaxed text-uling-600">
-                    This list stays on your device and isn’t sent to us. Orders are placed by phone (or fax at {site.fax.display}); we’ll confirm what’s available, your pickup time and the
-                    final total. {TRAY_FACTS.note}
+                <p className="text-[0.82rem] leading-relaxed text-ink-3">
+                    This list stays on your device and isn’t sent to us. Orders are placed by phone (or fax at {site.fax.display}); we’ll confirm what’s available, your pickup time
+                    and the final total. {TRAY_FACTS.note}
                 </p>
             </div>
         </div>

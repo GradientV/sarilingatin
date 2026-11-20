@@ -1,35 +1,34 @@
+// the wordmark: the name in serif capitals, like the letters on the store's awning,
+// with what the store is underneath in small spaced capitals.
 import { cn } from '@/lib/cn';
-import Sampaguita from './Sampaguita';
 
 type Props = {
-    /** 'light' sits on cream backgrounds, 'dark' on charcoal or red */
-    tone?: 'light' | 'dark';
+    /** 'paper' for the dark top bar, footer and photo bands */
+    tone?: 'red' | 'paper';
+    size?: 'sm' | 'md';
     className?: string;
-    compact?: boolean;
 };
 
-export default function Logo({ tone = 'light', className, compact = false }: Props) {
+export default function Logo({ tone = 'red', size = 'md', className }: Props) {
     return (
-        <span className={cn('flex items-center gap-2.5', className)}>
-            <Sampaguita className={cn('shrink-0', compact ? 'h-9 w-9' : 'h-11 w-11')} />
-            <span className="leading-none">
-                <span
-                    className={cn(
-                        'block font-display-soft font-black tracking-tight',
-                        compact ? 'text-[1.35rem]' : 'text-[1.6rem]',
-                        tone === 'light' ? 'text-pula-700' : 'text-gata-50'
-                    )}
-                >
-                    Sariling Atin
-                </span>
-                <span
-                    className={cn(
-                        'mt-1 block font-sign text-[0.56rem] tracking-[0.14em] uppercase',
-                        tone === 'light' ? 'text-uling-700' : 'text-dilaw-300'
-                    )}
-                >
-                    Filipino Grill &amp; Grocery
-                </span>
+        <span className={cn('block leading-none', className)}>
+            <span
+                className={cn(
+                    'block font-display font-semibold tracking-[0.07em] uppercase',
+                    size === 'sm' ? 'text-[1.28rem]' : 'text-[1.5rem]',
+                    tone === 'red' ? 'text-red-600' : 'text-paper'
+                )}
+            >
+                Sariling Atin
+            </span>
+            <span
+                className={cn(
+                    'mt-[0.45rem] block font-semibold tracking-[0.25em] uppercase',
+                    size === 'sm' ? 'text-[0.54rem]' : 'text-[0.6rem]',
+                    tone === 'red' ? 'text-ink-3' : 'text-white/65'
+                )}
+            >
+                Filipino Grill &amp; Grocery
             </span>
         </span>
     );

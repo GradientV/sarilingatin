@@ -1,128 +1,107 @@
-import { ArrowRight, CreditCard, Phone, ShoppingBasket } from 'lucide-react';
 import PageHero from '@/components/PageHero';
 import Seo from '@/components/Seo';
-import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
+import { ArrowLink, OutLink } from '@/components/ui/Arrow';
+import { ButtonLink } from '@/components/ui/Button';
 import Photo from '@/components/ui/Photo';
-import SectionHeading, { Accent } from '@/components/ui/SectionHeading';
-import Signboard from '@/components/ui/Signboard';
+import SectionHeading from '@/components/ui/SectionHeading';
 import { AISLES } from '@/data/grocery';
+import { PHOTOS, type PhotoKey } from '@/data/photos';
 import { site } from '@/data/site';
-import { cn } from '@/lib/cn';
 import { storeSchema } from '@/lib/schema';
 
-const TILE_TONES = ['bg-pula-600 text-dilaw-300', 'bg-dahon-600 text-gata-50', 'bg-dagat-700 text-gata-50'];
+const HERO_PHOTO: PhotoKey = 'grocerySauces';
+
+/** the other aisles that have a photo, shown as a row before the list */
+const AISLE_PHOTOS = AISLES.map((aisle) => aisle.photo).filter((photo): photo is PhotoKey => Boolean(photo) && photo !== HERO_PHOTO);
 
 export default function Grocery() {
     return (
         <>
             <Seo pageId="grocery" schema={storeSchema()} />
             <PageHero
-                eyebrow="Sari-sari · Grocery"
-                title={
-                    <>
-                        A Filipino grocery on <Accent>Queens Blvd</Accent>
-                    </>
-                }
+                photo={HERO_PHOTO}
+                title="A Filipino grocery on Queens Boulevard"
                 intro={
                     <p>
-                        When we opened in 2014 we were the first Filipino grocery on the south side of the boulevard. The shelves are still stocked with the sauces, snacks, sweets and
-                        frozen favorites that taste like home.
+                        When we opened in 2014 we were the first Filipino grocery on the south side of the boulevard. The shelves are still stocked with the sauces, snacks, sweets
+                        and frozen favorites that taste like home.
                     </p>
                 }
-                photo="grocerySauces"
             >
                 <ButtonLink to="/visit" size="lg">
-                    Hours &amp; directions
+                    Hours and directions
                 </ButtonLink>
-                <ButtonAnchor href={`tel:${site.phone.tel}`} variant="cream" size="lg">
-                    <Phone className="h-4 w-4" aria-hidden="true" /> Ask if it’s in stock
-                </ButtonAnchor>
+                <OutLink href={`tel:${site.phone.tel}`}>Call to ask what’s in stock</OutLink>
             </PageHero>
 
-            <section aria-labelledby="aisles-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+            <section aria-labelledby="aisles-title" className="shell py-20 lg:py-28">
                 <SectionHeading
                     id="aisles-title"
-                    eyebrow="Mga pasilyo · The aisles"
-                    title={
-                        <>
-                            What you’ll find <Accent>on the shelves</Accent>
-                        </>
+                    title="What you’ll find on the shelves"
+                    intro={
+                        <p>
+                            Stock changes with every delivery, so think of this as a tour, not a catalog. If you’re looking for something specific, give us a call before you come.
+                        </p>
                     }
-                    intro="Stock changes with every delivery, so think of this as a tour, not a catalog. If you’re hunting for something specific, give us a call before you come."
                 />
-                <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {AISLES.map((aisle, index) => {
-                        const tone = TILE_TONES[index % TILE_TONES.length];
-                        return (
-                            <li key={aisle.id} className="flex flex-col overflow-hidden rounded-2xl border-2 border-uling-900 bg-gata-50 shadow-sign">
-                                {aisle.photo ? (
-                                    <Photo photo={aisle.photo} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw" className="aspect-[4/3] w-full border-b-2 border-uling-900" />
-                                ) : (
-                                    <div className={cn('relative grid aspect-[4/3] place-items-center overflow-hidden border-b-2 border-uling-900', tone)}>
-                                        <div aria-hidden="true" className="banig absolute inset-0 text-uling-950/20" />
-                                        <p className="relative px-6 text-center font-display-soft text-4xl font-black italic">{aisle.tagalog}</p>
-                                    </div>
-                                )}
-                                <div className="flex flex-1 flex-col p-5">
-                                    <p className="font-sign text-[0.62rem] tracking-[0.14em] text-pula-600 uppercase">{aisle.tagalog}</p>
-                                    <h3 className="mt-1 font-display-soft text-2xl font-black">{aisle.english}</h3>
-                                    <p className="mt-2 flex-1 text-[0.95rem] leading-relaxed text-uling-700">{aisle.body}</p>
-                                    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={`Examples: ${aisle.english}`}>
-                                        {aisle.examples.map((example) => (
-                                            <li key={example} className="rounded-full bg-gata-200 px-2.5 py-1 text-xs font-semibold text-uling-800">
-                                                {example}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            </li>
-                        );
-                    })}
+
+                <ul className="mt-12 grid grid-cols-3 gap-3 sm:gap-5">
+                    {AISLE_PHOTOS.map((photo) => (
+                        <li key={photo}>
+                            <figure>
+                                <Photo photo={photo} sizes="(min-width: 640px) 30vw, 46vw" className="aspect-[3/4] w-full" />
+                                <figcaption className="mt-2.5 text-[0.88rem] text-ink-3">{PHOTOS[photo].caption}</figcaption>
+                            </figure>
+                        </li>
+                    ))}
                 </ul>
+
+                <div className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                    {AISLES.map((aisle) => (
+                        <section key={aisle.id} aria-labelledby={`aisle-${aisle.id}`} className="border-t border-line pt-5">
+                            <h3 id={`aisle-${aisle.id}`} className="text-[1.6rem]">
+                                {aisle.english}
+                            </h3>
+                            <p className="mt-2 leading-relaxed text-ink-2">{aisle.body}</p>
+                            <p className="mt-3 text-[0.93rem] text-ink-3">{aisle.examples.join(', ')}</p>
+                        </section>
+                    ))}
+                </div>
             </section>
 
-            <section aria-labelledby="merienda-title" className="border-y-2 border-uling-900 bg-dilaw-100 py-20 lg:py-24">
-                <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center">
-                    <div className="grid grid-cols-2 gap-4">
-                        <Photo photo="taho" sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-[3/4] w-full rounded-3xl border-2 border-uling-900 shadow-sign" />
-                        <Photo photo="crispyPancit" sizes="(min-width: 1024px) 22vw, 46vw" className="aspect-[3/4] w-full translate-y-8 rounded-3xl border-2 border-uling-900 shadow-sign" />
+            <section aria-labelledby="merienda-title" className="bg-paper-2">
+                <div className="shell grid gap-12 py-20 lg:grid-cols-12 lg:gap-10 lg:py-28">
+                    <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-6">
+                        <Photo photo="taho" sizes="(min-width: 1024px) 24vw, 46vw" className="aspect-[3/4] w-full" />
+                        <Photo photo="crispyPancit" sizes="(min-width: 1024px) 24vw, 46vw" className="aspect-[3/4] w-full sm:mt-16" />
                     </div>
-                    <div>
+                    <div className="lg:col-span-5 lg:col-start-8 lg:self-center">
                         <SectionHeading
                             id="merienda-title"
-                            eyebrow="Merienda · Pasalubong"
-                            title={
-                                <>
-                                    Something for <Accent>later</Accent>
-                                </>
+                            title="Snacks for the afternoon, and treats to bring home"
+                            intro={
+                                <p>
+                                    Merienda is the snack between meals, and pasalubong is the treat you bring home for everyone else. We have both: kakanin in the cooler, turon and
+                                    sweets from the kitchen, and bags of chichirya for the road.
+                                </p>
                             }
-                            intro="Merienda is the snack between meals, and pasalubong is the treat you bring home for everyone else. We’ve got both: kakanin in the cooler, turon and sweets from the kitchen, and bags of chichirya for the road."
-                        />
-                        <ButtonLink to="/menu#menu-merienda" variant="ink" className="mt-8">
-                            Snacks &amp; desserts on the menu <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </ButtonLink>
+                        >
+                            <ArrowLink to="/menu#menu-merienda">Snacks and desserts on the menu</ArrowLink>
+                        </SectionHeading>
                     </div>
                 </div>
             </section>
 
-            <section aria-label="Good to know" className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
-                <div className="grid gap-5 md:grid-cols-2">
-                    <div className="flex gap-4 rounded-2xl border-2 border-uling-900 bg-gata-50 p-6 shadow-sign">
-                        <CreditCard className="mt-1 h-6 w-6 shrink-0 text-pula-600" aria-hidden="true" />
-                        <div>
-                            <Signboard tone="cream">Paying</Signboard>
-                            <p className="mt-3 text-[0.98rem] text-uling-700">{site.payment}.</p>
-                        </div>
-                    </div>
-                    <div className="flex gap-4 rounded-2xl border-2 border-uling-900 bg-gata-50 p-6 shadow-sign">
-                        <ShoppingBasket className="mt-1 h-6 w-6 shrink-0 text-pula-600" aria-hidden="true" />
-                        <div>
-                            <Signboard tone="cream">Lunch, then groceries</Signboard>
-                            <p className="mt-3 text-[0.98rem] text-uling-700">
-                                The turo-turo counter is inside the grocery, so you can eat first and shop after. Open daily, same hours as the kitchen.
-                            </p>
-                        </div>
-                    </div>
+            <section aria-label="Good to know" className="shell grid gap-10 py-20 md:grid-cols-2 lg:py-24">
+                <div className="border-t border-line pt-5">
+                    <h2 className="text-[1.6rem]">Paying</h2>
+                    <p className="mt-2 leading-relaxed text-ink-2">{site.payment}.</p>
+                </div>
+                <div className="border-t border-line pt-5">
+                    <h2 className="text-[1.6rem]">Lunch, then groceries</h2>
+                    <p className="mt-2 leading-relaxed text-ink-2">
+                        The turo-turo counter is inside the grocery, so you can eat first and shop after. Open daily, same hours as the kitchen.
+                    </p>
                 </div>
             </section>
         </>

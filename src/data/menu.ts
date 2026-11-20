@@ -36,12 +36,12 @@ export const CATEGORIES: Category[] = [
 export type Tag = 'favorite' | 'spicy' | 'gata' | 'grilled' | 'fried' | 'soup';
 
 export const TAG_LABELS: Record<Tag, string> = {
-    favorite: 'Paborito',
-    spicy: 'Maanghang (spicy)',
+    favorite: 'Favorite',
+    spicy: 'Spicy',
     gata: 'With coconut milk',
-    grilled: 'Inihaw (grilled)',
-    fried: 'Prito (fried)',
-    soup: 'Sabaw (soup)'
+    grilled: 'Grilled',
+    fried: 'Fried',
+    soup: 'Soup'
 };
 
 /** full and half tray prices in dollars. 'MP' = market price. unit = sold by the piece */

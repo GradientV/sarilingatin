@@ -7,7 +7,7 @@ export default function Terms() {
     return (
         <>
             <Seo pageId="terms" />
-            <LegalPage eyebrow="Terms" title="Terms of Use" intro="The basics of using our website and catering planner. They’re short, promise." updated="October 29, 2026">
+            <LegalPage title="Terms of Use" intro="The basics of using our website and catering planner. They’re short, promise." updated="October 29, 2026">
                 <p>
                     Welcome to the website of {site.legalName} (“Sariling Atin,” “we,” “us”). By using this site, you agree to these terms. Our{' '}
                     <Link to="/privacy">Privacy Policy</Link> explains how we handle information.

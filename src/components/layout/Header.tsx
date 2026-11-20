@@ -1,6 +1,9 @@
+// the top of every page: a thin charcoal bar with today's hours, the address and the
+// phone number, then the wordmark, the menu and one button (Order trays) on paper.
+// Wide screens get the full menu; smaller ones open it in a full-screen panel.
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { MapPin, Menu, Phone, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import StoreStatus from '@/components/StoreStatus';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button';
@@ -10,26 +13,19 @@ import { cn } from '@/lib/cn';
 
 function TopBar() {
     return (
-        <div className="bg-uling-900 text-[0.78rem] text-gata-200 sm:text-[0.82rem]">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
-                <Link to="/visit" className="whitespace-nowrap hover:text-dilaw-300">
+        <div className="bg-night text-[0.84rem] text-white/72">
+            <div className="shell flex h-10 items-center justify-between gap-4">
+                <Link to="/visit" className="truncate hover:text-white">
                     <StoreStatus />
                 </Link>
-                <a
-                    href={site.links.directions}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hidden items-center gap-1.5 whitespace-nowrap hover:text-dilaw-300 lg:inline-flex"
-                >
-                    <MapPin className="h-3.5 w-3.5 text-dilaw-400" aria-hidden="true" />
+                <a href={site.links.directions} target="_blank" rel="noreferrer" className="hidden whitespace-nowrap hover:text-white lg:block">
                     {site.address.street}, {site.address.city}, Queens
                 </a>
-                <div className="flex items-center gap-4">
-                    <a href={`tel:${site.phone.tel}`} className="hidden items-center gap-1.5 font-semibold whitespace-nowrap hover:text-dilaw-300 sm:inline-flex">
-                        <Phone className="h-3.5 w-3.5 text-dilaw-400" aria-hidden="true" />
+                <div className="flex shrink-0 items-center gap-5">
+                    <a href={`tel:${site.phone.tel}`} className="font-semibold whitespace-nowrap text-white tabular-nums hover:underline">
                         {site.phone.display}
                     </a>
-                    <a href={site.facebook} target="_blank" rel="noreferrer" className="hover:text-dilaw-300" aria-label="Sariling Atin on Facebook">
+                    <a href={site.facebook} target="_blank" rel="noreferrer" className="hover:text-white" aria-label="Sariling Atin on Facebook">
                         <FacebookIcon className="h-4 w-4" />
                     </a>
                 </div>
@@ -38,16 +34,15 @@ function TopBar() {
     );
 }
 
-const desktopLink = ({ isActive }: { isActive: boolean }) =>
+const navLink = ({ isActive }: { isActive: boolean }) =>
     cn(
-        'relative rounded-lg px-3 py-2 text-[0.95rem] font-bold transition-colors',
-        isActive
-            ? 'text-pula-700 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-dilaw-400'
-            : 'text-uling-800 hover:bg-gata-200 hover:text-pula-700'
+        'relative flex h-full items-center px-3 text-[0.95rem] font-semibold whitespace-nowrap transition-colors',
+        'after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:transition-colors',
+        isActive ? 'text-ink after:bg-red-600' : 'text-ink-2 after:bg-transparent hover:text-ink hover:after:bg-line'
     );
 
 /**
- * the full-screen menu on phones and tablets. a native modal <dialog> keeps keyboard
+ * the full-screen menu on phones and tablets. A native modal <dialog> keeps keyboard
  * focus inside it, closes on Escape, and hides the page behind it from screen readers
  */
 function MobileMenu({ onClose }: { onClose: () => void }) {
@@ -73,54 +68,43 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             ref={dialogRef}
             aria-label="Site menu"
             onClose={onClose}
-            className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-pula-700 p-0 text-gata-50 backdrop:bg-transparent xl:hidden"
+            className="m-0 h-dvh max-h-none w-full max-w-none animate-fade overflow-y-auto bg-paper p-0 text-ink backdrop:bg-transparent xl:hidden"
         >
-            <div className="relative flex min-h-full flex-col">
-                <div aria-hidden="true" className="banig pointer-events-none absolute inset-0 text-pula-900/40" />
-                <div className="relative flex items-center justify-between px-4 py-3 sm:px-6">
+            <div className="flex min-h-full flex-col">
+                <div className="shell flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line">
                     <Link to="/" onClick={onClose} aria-label="Sariling Atin home">
-                        <Logo tone="dark" compact />
+                        <Logo size="sm" />
                     </Link>
-                    <button
-                        ref={closeRef}
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close menu"
-                        className="grid h-11 w-11 place-items-center rounded-xl border-2 border-uling-900 bg-dilaw-400 text-uling-900 shadow-sign"
-                    >
-                        <X className="h-5 w-5" aria-hidden="true" />
+                    <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 grid h-11 w-11 place-items-center text-ink">
+                        <X className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                 </div>
 
-                <nav aria-label="Main" className="relative mt-4 flex-1 px-4 sm:px-6">
-                    <ul className="divide-y divide-pula-900/50 border-y border-pula-900/50">
-                        <li>
-                            <NavLink to="/" end onClick={onClose} className="flex items-baseline justify-between gap-4 py-4">
-                                <span className="font-display-soft text-3xl font-black">Home</span>
-                                <span className="font-sign text-[0.65rem] tracking-widest text-dilaw-300 uppercase">Tuloy po kayo</span>
-                            </NavLink>
-                        </li>
-                        {nav.map((item) => (
-                            <li key={item.to}>
-                                <NavLink to={item.to} onClick={onClose} className="flex items-baseline justify-between gap-4 py-4">
-                                    {({ isActive }) => (
-                                        <>
-                                            <span className={cn('font-display-soft text-3xl font-black', isActive && 'text-dilaw-300')}>{item.label}</span>
-                                            <span className="font-sign text-[0.65rem] tracking-widest text-dilaw-300 uppercase">{item.tagalog}</span>
-                                        </>
-                                    )}
+                <nav aria-label="Main" className="shell flex-1 py-4">
+                    <ul>
+                        {[{ to: '/', label: 'Home' }, ...nav].map((item) => (
+                            <li key={item.to} className="border-b border-line-2">
+                                <NavLink
+                                    to={item.to}
+                                    end={item.to === '/'}
+                                    onClick={onClose}
+                                    className={({ isActive }) => cn('block py-3.5 font-display text-[1.75rem] leading-tight', isActive ? 'text-red-600' : 'text-ink')}
+                                >
+                                    {item.label}
                                 </NavLink>
                             </li>
                         ))}
                     </ul>
                 </nav>
 
-                <div className="relative grid gap-3 px-4 py-6 sm:px-6">
-                    <ButtonAnchor href={`tel:${site.phone.tel}`} variant="gold" size="lg">
-                        <Phone className="h-4 w-4" aria-hidden="true" /> Call {site.phone.display}
+                <div className="shell grid gap-4 pt-2 pb-8">
+                    <ButtonAnchor href={`tel:${site.phone.tel}`} size="lg">
+                        Call {site.phone.display}
                     </ButtonAnchor>
-                    <p className="text-center text-sm text-gata-200">
+                    <p className="text-center text-[0.95rem] text-ink-3">
                         {site.address.street}, {site.address.city}, NY {site.address.postalCode}
+                        <br />
+                        <StoreStatus />
                     </p>
                 </div>
             </div>
@@ -138,17 +122,17 @@ export default function Header() {
     return (
         <>
             <TopBar />
-            <header className="sticky top-0 z-40 border-b-2 border-uling-900 bg-gata-100/95 backdrop-blur supports-[backdrop-filter]:bg-gata-100/85">
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+            <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/90">
+                <div className="shell flex h-[4.5rem] items-center gap-4">
                     <Link to="/" aria-label="Sariling Atin home" className="shrink-0">
-                        <Logo compact />
+                        <Logo size="sm" />
                     </Link>
 
-                    <nav aria-label="Main" className="hidden xl:block">
-                        <ul className="flex items-center gap-0.5">
+                    <nav aria-label="Main" className="ml-auto hidden h-full xl:block">
+                        <ul className="flex h-full items-stretch">
                             {nav.map((item) => (
                                 <li key={item.to}>
-                                    <NavLink to={item.to} className={desktopLink}>
+                                    <NavLink to={item.to} className={navLink}>
                                         {item.label}
                                     </NavLink>
                                 </li>
@@ -156,40 +140,20 @@ export default function Header() {
                         </ul>
                     </nav>
 
-                    <div className="flex items-center gap-2.5">
-                        {/* the wrappers decide when each button shows; the buttons themselves are always inline-flex */}
-                        <span className="hidden md:block">
-                            <ButtonAnchor href={`tel:${site.phone.tel}`} variant="cream" size="sm" className="whitespace-nowrap">
-                                <Phone className="h-4 w-4" aria-hidden="true" />
-                                {site.phone.display}
-                            </ButtonAnchor>
-                        </span>
-                        <span className="hidden sm:block">
-                            <ButtonLink to="/catering" size="sm" className="whitespace-nowrap">
-                                Order trays
-                            </ButtonLink>
-                        </span>
-                        <a
-                            href={`tel:${site.phone.tel}`}
-                            aria-label={`Call ${site.phone.display}`}
-                            className="grid h-11 w-11 place-items-center rounded-xl border-2 border-uling-900 bg-gata-50 shadow-sign md:hidden"
-                        >
-                            <Phone className="h-5 w-5" aria-hidden="true" />
-                        </a>
+                    <div className="ml-auto flex items-center gap-2 xl:ml-5">
+                        <ButtonLink to="/catering" size="sm" className="max-[22rem]:hidden">
+                            Order trays
+                        </ButtonLink>
                         <button
                             type="button"
                             onClick={() => setOpenOn(pathname)}
                             aria-label="Open menu"
                             aria-expanded={open}
-                            className="grid h-11 w-11 place-items-center rounded-xl border-2 border-uling-900 bg-dilaw-400 text-uling-900 shadow-sign xl:hidden"
+                            className="-mr-2 grid h-11 w-11 place-items-center text-ink xl:hidden"
                         >
-                            <Menu className="h-5 w-5" aria-hidden="true" />
+                            <Menu className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
                         </button>
                     </div>
-                </div>
-                {/* a thin woven strip under the header, red and gold like the awning */}
-                <div aria-hidden="true" className="relative h-1.5 bg-pula-600">
-                    <div className="banig absolute inset-0 text-dilaw-400/70" />
                 </div>
             </header>
             {open && <MobileMenu onClose={() => setOpenOn(null)} />}

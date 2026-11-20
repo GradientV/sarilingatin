@@ -1,0 +1,41 @@
+// text links with a trailing arrow: → for a page on this site, ↗ for another site.
+// The arrow always comes after the words, never an icon in front. Red on paper,
+// white inside a dark band (an ancestor with the `on-dark` class).
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { cn } from '@/lib/cn';
+
+const base =
+    'group inline-flex items-baseline gap-1.5 font-semibold text-red-600 hover:text-red-700 [.on-dark_&]:text-white [.on-dark_&]:hover:text-red-100';
+const underline =
+    'underline decoration-red-600/35 decoration-1 underline-offset-[5px] group-hover:decoration-current [.on-dark_&]:decoration-white/40';
+const arrow = 'transition-transform duration-150 group-hover:translate-x-0.5';
+
+export function ArrowLink({ to, children, className }: { to: string; children: ReactNode; className?: string }) {
+    return (
+        <Link to={to} className={cn(base, className)}>
+            <span className={underline}>{children}</span>
+            <span aria-hidden="true" className={arrow}>
+                →
+            </span>
+        </Link>
+    );
+}
+
+/** a phone number, a #section on this page, or another site (which gets ↗ and opens in a new tab) */
+export function OutLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+    const external = href.startsWith('http');
+    return (
+        <a href={href} className={cn(base, className)} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            <span className={underline}>{children}</span>
+            {external ? (
+                <>
+                    <span aria-hidden="true" className="text-[0.85em]">
+                        ↗
+                    </span>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                </>
+            ) : null}
+        </a>
+    );
+}

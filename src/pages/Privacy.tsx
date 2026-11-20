@@ -7,7 +7,7 @@ export default function Privacy() {
     return (
         <>
             <Seo pageId="privacy" />
-            <LegalPage eyebrow="Privacy" title="Privacy Policy" intro="How this website handles your information, in plain English." updated="October 29, 2026">
+            <LegalPage title="Privacy Policy" intro="How this website handles your information, in plain English." updated="October 29, 2026">
                 <p>
                     {site.legalName} (“Sariling Atin,” “we,” “us”) respects your privacy. This policy explains what information the website at{' '}
                     <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a> collects, why, and the choices you have.

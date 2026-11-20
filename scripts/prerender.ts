@@ -37,7 +37,7 @@ let template = await readFile(path.join(dist, 'index.html'), 'utf8');
 // preload the two fonts every page uses above the fold, so headlines don't
 // flash in a fallback font. Vite gives them hashed names, so look them up
 const assets = await readdir(path.join(dist, 'assets'));
-const preloads = [/^fraunces-latin-soft-normal-.*\.woff2$/, /^figtree-latin-wght-normal-.*\.woff2$/]
+const preloads = [/^source-serif-4-latin-opsz-normal-.*\.woff2$/, /^hanken-grotesk-latin-wght-normal-.*\.woff2$/]
     .map((pattern) => assets.find((file) => pattern.test(file)))
     .filter((file): file is string => Boolean(file))
     .map((file) => `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`)

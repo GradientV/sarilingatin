@@ -47,8 +47,9 @@ function storeNow(date: Date) {
 
 export type StoreStatus = {
     isOpen: boolean;
-    /** Tagalog first: Bukas (open) / Sarado (closed) */
+    /** 'Open now' or 'Closed now' */
     label: string;
+    /** 'until 8 PM', 'closing at 8 PM', 'opens tomorrow at 9 AM' */
     detail: string;
     todayIndex: number;
 };
@@ -61,24 +62,24 @@ export function getStoreStatus(date = new Date()): StoreStatus {
         const left = toMinutes(today.close) - minutes;
         return {
             isOpen: true,
-            label: 'Bukas na',
-            detail: left <= 60 ? `Open, closing soon at ${formatTime(today.close)}` : `Open until ${formatTime(today.close)}`,
+            label: 'Open now',
+            detail: left <= 60 ? `closing at ${formatTime(today.close)}` : `until ${formatTime(today.close)}`,
             todayIndex: dayIndex
         };
     }
 
     if (today.open && minutes < toMinutes(today.open)) {
-        return { isOpen: false, label: 'Sarado', detail: `Opens today at ${formatTime(today.open)}`, todayIndex: dayIndex };
+        return { isOpen: false, label: 'Closed now', detail: `opens today at ${formatTime(today.open)}`, todayIndex: dayIndex };
     }
 
     for (let offset = 1; offset <= 7; offset++) {
         const next = hours[(dayIndex + offset) % 7];
         if (next.open) {
             const when = offset === 1 ? 'tomorrow' : next.day;
-            return { isOpen: false, label: 'Sarado', detail: `Opens ${when} at ${formatTime(next.open)}`, todayIndex: dayIndex };
+            return { isOpen: false, label: 'Closed now', detail: `opens ${when} at ${formatTime(next.open)}`, todayIndex: dayIndex };
         }
     }
-    return { isOpen: false, label: 'Sarado', detail: '', todayIndex: dayIndex };
+    return { isOpen: false, label: 'Closed now', detail: '', todayIndex: dayIndex };
 }
 
 /** is the given 'HH:MM' window open right now, on the store's clock? used for the padala counter */

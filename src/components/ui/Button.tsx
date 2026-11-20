@@ -1,32 +1,28 @@
-// chunky, sign-painted buttons: a thick ink border and a hard shadow that
-// presses in when you click. ButtonLink for pages on this site, ButtonAnchor
-// for phone numbers and other sites.
+// buttons: square-cornered and text only (no icons). 'solid' is the store's red and is
+// the one main action in a section; 'outline' is the second choice. Inside a dark band
+// (an ancestor with the `on-dark` class) the outline turns white by itself.
+// <ButtonLink> is a page on this site, <ButtonAnchor> a phone number, a #section or
+// another site, and buttonClasses() styles a real <button>.
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
 
-const VARIANTS = {
-    red: 'bg-pula-600 text-white hover:bg-pula-700',
-    gold: 'bg-dilaw-400 text-uling-900 hover:bg-dilaw-300',
-    cream: 'bg-gata-50 text-uling-900 hover:bg-white',
-    ink: 'bg-uling-900 text-gata-50 hover:bg-uling-800'
-} as const;
+type Variant = 'solid' | 'outline';
+type Size = 'sm' | 'md' | 'lg';
 
-const SIZES = {
-    sm: 'px-3.5 py-2 text-sm',
-    md: 'px-5 py-3 text-[0.95rem]',
-    lg: 'px-6 py-3.5 text-base sm:text-[1.05rem]'
-} as const;
+export type ButtonStyle = { variant?: Variant; size?: Size; className?: string };
 
-export type ButtonStyle = { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES; className?: string };
-
-export function buttonClasses({ variant = 'red', size = 'md', className }: ButtonStyle = {}) {
+export function buttonClasses({ variant = 'solid', size = 'md', className }: ButtonStyle = {}) {
     return cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl border-2 border-uling-900 font-bold leading-tight shadow-sign',
-        'transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-sign-lg',
-        'active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:pointer-events-none disabled:opacity-50',
-        VARIANTS[variant],
-        SIZES[size],
+        'inline-flex items-center justify-center gap-2 rounded-[var(--radius-ui)] border text-center leading-tight font-semibold whitespace-nowrap',
+        'transition-[background-color,border-color,color] duration-150 disabled:cursor-not-allowed disabled:opacity-45',
+        size === 'sm' && 'min-h-10 px-4 text-[0.9rem]',
+        size === 'md' && 'min-h-12 px-5 text-[0.98rem]',
+        size === 'lg' && 'min-h-13 px-7 text-[1.02rem]',
+        variant === 'solid' && 'border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700',
+        variant === 'outline' &&
+            'border-ink/70 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-paper ' +
+                '[.on-dark_&]:border-white/60 [.on-dark_&]:text-white [.on-dark_&]:hover:border-white [.on-dark_&]:hover:bg-white [.on-dark_&]:hover:text-ink',
         className
     );
 }
@@ -44,8 +40,9 @@ export function ButtonLink({ variant, size, className, children, ...rest }: Link
 type AnchorProps = ButtonStyle & ComponentProps<'a'>;
 
 export function ButtonAnchor({ variant, size, className, children, ...rest }: AnchorProps) {
+    const external = rest.href?.startsWith('http');
     return (
-        <a className={buttonClasses({ variant, size, className })} {...rest}>
+        <a className={buttonClasses({ variant, size, className })} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} {...rest}>
             {children}
         </a>
     );

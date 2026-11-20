@@ -1,28 +1,34 @@
-import { Banknote, Clock, MapPin, Package, Phone } from 'lucide-react';
-import BalikbayanBox from '@/components/brand/BalikbayanBox';
 import PageHero from '@/components/PageHero';
 import Seo from '@/components/Seo';
+import { OutLink } from '@/components/ui/Arrow';
 import { ButtonAnchor } from '@/components/ui/Button';
-import SectionHeading, { Accent } from '@/components/ui/SectionHeading';
-import Signboard from '@/components/ui/Signboard';
+import Photo from '@/components/ui/Photo';
+import SectionHeading from '@/components/ui/SectionHeading';
 import { useHydrated } from '@/hooks/useHydrated';
 import { remittanceHours, site } from '@/data/site';
 import { SISTER_STORES } from '@/data/story';
 import { formatRange, isWithin } from '@/lib/hours';
 import { storeSchema } from '@/lib/schema';
 
-/** "Open now" for the padala counter, once the page knows the time */
+/** "Open now" for the padala counter, in words, once the page knows the time */
 function CounterStatus() {
     const hydrated = useHydrated();
-    if (!hydrated) return <span>Daily {formatRange(remittanceHours)}</span>;
+    const hours = `daily ${formatRange(remittanceHours)}`;
+    if (!hydrated) return <span className="tabular-nums">Open {hours}</span>;
     const open = isWithin(remittanceHours.open, remittanceHours.close);
     return (
-        <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className={open ? 'h-2.5 w-2.5 rounded-full bg-dahon-500' : 'h-2.5 w-2.5 rounded-full bg-pula-500'} />
-            {open ? 'Counter open now' : 'Counter closed now'} · daily {formatRange(remittanceHours)}
+        <span className="tabular-nums">
+            <strong className="font-semibold">{open ? 'Open now' : 'Closed now'}</strong> · {hours}
         </span>
     );
 }
+
+const BEFORE_YOU_PACK = [
+    'Call us for current box sizes and rates.',
+    'Ask what can and can’t be shipped, so nothing gets held up.',
+    'Have the full delivery address and a contact number in the Philippines ready.',
+    `Drop the box off at ${site.address.street}, or call to schedule a pick-up.`
+];
 
 export default function Padala() {
     const woodside = SISTER_STORES.find((store) => store.area.startsWith('Woodside'));
@@ -31,109 +37,104 @@ export default function Padala() {
         <>
             <Seo pageId="padala" schema={storeSchema()} />
             <PageHero
-                tone="sea"
-                eyebrow="Padala · Send home"
-                title={
-                    <>
-                        Send love <Accent tone="gold">home</Accent>
-                    </>
-                }
+                backdrop="woodsideStorefront"
+                title={'Balikbayan boxes and pera padala to the Philippines'}
                 intro={
                     <p>
-                        Money for the family, a balikbayan box for the holidays: send both to the Philippines from Elmhurst, with people who have been doing padala for their own family for
+                        Money for the family and a balikbayan box for the holidays: send both home from Elmhurst, with people who have been doing padala for their own family for
                         years.
                     </p>
                 }
-                art={<BalikbayanBox className="w-full drop-shadow-[0_18px_30px_rgb(5_15_40/0.5)]" />}
             >
-                <ButtonAnchor href={`tel:${site.phone.tel}`} variant="gold" size="lg">
-                    <Phone className="h-4 w-4" aria-hidden="true" /> Tumawag lang po: {site.phone.display}
+                <ButtonAnchor href={`tel:${site.phone.tel}`} size="lg">
+                    Call {site.phone.display}
                 </ButtonAnchor>
+                <OutLink href="#boxes">How boxes work</OutLink>
             </PageHero>
 
-            <section aria-label="Padala services" className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-2">
-                <article className="flex flex-col rounded-3xl border-2 border-uling-900 bg-gata-50 p-7 shadow-sign-lg sm:p-9">
-                    <Banknote className="h-10 w-10 text-dagat-700" aria-hidden="true" />
-                    <Signboard tone="sea" className="mt-5 self-start">
-                        Pera padala
-                    </Signboard>
-                    <h2 className="mt-4 font-display-soft text-4xl font-black">Send money to the Philippines</h2>
-                    <p className="mt-4 flex-1 text-lg leading-relaxed text-uling-700">
-                        Stop by the remittance counter inside the store and we’ll walk you through sending money to family back home. Rates, fees and payout options are confirmed at the
-                        counter when you send.
+            <section aria-label="Padala services" className="shell grid gap-14 py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+                <article id="boxes" aria-labelledby="boxes-title" className="scroll-mt-28 border-t-2 border-ink pt-6">
+                    <h2 id="boxes-title" className="display text-[2.2rem] sm:text-[2.6rem]">
+                        Balikbayan boxes
+                    </h2>
+                    <p className="mt-4 text-[1.08rem] leading-relaxed text-ink-2">
+                        Sariling Atin handles balikbayan box drop-off and pick-up with ATLAS Express Padala. Bring your packed box to the store, or call to schedule a pick-up. Ask
+                        us about box sizes, current rates and shipping schedules before you pack.
                     </p>
-                    <p className="mt-6 inline-flex items-center gap-2 rounded-xl bg-dagat-50 px-4 py-3 font-semibold text-dagat-800">
-                        <Clock className="h-5 w-5" aria-hidden="true" />
-                        <CounterStatus />
-                    </p>
+                    <dl className="mt-6 border-t border-line-2">
+                        <div className="grid gap-1 border-b border-line-2 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                            <dt className="font-semibold">Drop-off</dt>
+                            <dd className="text-ink-2">
+                                Bring your packed box to {site.address.street}, {site.address.city}
+                            </dd>
+                        </div>
+                        <div className="grid gap-1 border-b border-line-2 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                            <dt className="font-semibold">Pick-up</dt>
+                            <dd className="text-ink-2">
+                                Call <span className="tabular-nums">{site.phone.display}</span> to schedule
+                            </dd>
+                        </div>
+                    </dl>
                 </article>
 
-                <article className="flex flex-col rounded-3xl border-2 border-uling-900 bg-gata-50 p-7 shadow-sign-lg sm:p-9">
-                    <Package className="h-10 w-10 text-dagat-700" aria-hidden="true" />
-                    <Signboard tone="sea" className="mt-5 self-start">
-                        Balikbayan box
-                    </Signboard>
-                    <h2 className="mt-4 font-display-soft text-4xl font-black">Drop it off, or we’ll pick it up</h2>
-                    <p className="mt-4 flex-1 text-lg leading-relaxed text-uling-700">
-                        Sariling Atin handles balikbayan box drop-off and pick-up with ATLAS Express Padala. Bring your packed box to the store, or call to schedule a pick-up. Ask us about box
-                        sizes, current rates and shipping schedules before you pack.
+                <article aria-labelledby="remit-title" className="border-t-2 border-ink pt-6">
+                    <h2 id="remit-title" className="display text-[2.2rem] sm:text-[2.6rem]">
+                        Pera padala
+                    </h2>
+                    <p className="mt-4 text-[1.08rem] leading-relaxed text-ink-2">
+                        Stop by the remittance counter inside the store and we’ll walk you through sending money to family back home. Rates, fees and payout options are
+                        confirmed at the counter when you send.
                     </p>
-                    <p className="mt-6 inline-flex items-center gap-2 rounded-xl bg-dagat-50 px-4 py-3 font-semibold text-dagat-800">
-                        <Phone className="h-5 w-5" aria-hidden="true" />
-                        <a href={`tel:${site.phone.tel}`} className="underline underline-offset-2">
-                            Call {site.phone.display} for rates &amp; pick-up
-                        </a>
-                    </p>
+                    <dl className="mt-6 border-t border-line-2">
+                        <div className="grid gap-1 border-b border-line-2 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                            <dt className="font-semibold">Counter hours</dt>
+                            <dd className="text-ink-2">
+                                <CounterStatus />
+                            </dd>
+                        </div>
+                        <div className="grid gap-1 border-b border-line-2 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+                            <dt className="font-semibold">Where</dt>
+                            <dd className="text-ink-2">Inside the store at {site.address.street}</dd>
+                        </div>
+                    </dl>
                 </article>
             </section>
 
-            <section aria-labelledby="balikbayan-title" className="border-y-2 border-uling-900 bg-dagat-50 py-20">
-                <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+            <section aria-labelledby="balikbayan-title" className="bg-paper-2">
+                <div className="shell grid gap-12 py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
                     <SectionHeading
                         id="balikbayan-title"
-                        eyebrowTone="sea"
-                        eyebrow="Ano ’yan? · What’s that?"
-                        title={
-                            <>
-                                What’s a <Accent tone="sea">balikbayan box?</Accent>
-                            </>
-                        }
+                        title="What’s a balikbayan box?"
+                        className="lg:col-span-6"
                         intro={
-                            <>
-                                A <em>balikbayan</em> is a Filipino coming back home, and the balikbayan box is what they send ahead: a big cardboard box packed to the flaps with chocolates,
-                                canned goods, clothes, shoes and gifts for everyone. Families fill them slowly for months, and opening one back home is an event. If you grew up with one, you
-                                already know.
-                            </>
+                            <p>
+                                A balikbayan is a Filipino coming back home, and the balikbayan box is what they send ahead: a big cardboard box packed to the flaps with chocolates,
+                                canned goods, clothes, shoes and gifts for everyone. Families fill them slowly for months, and opening one back home is an event.
+                            </p>
                         }
                     />
-                    <div className="rounded-3xl border-2 border-uling-900 bg-gata-50 p-7 shadow-sign">
-                        <h3 className="font-display-soft text-2xl font-black">Before you pack</h3>
-                        <ul className="mt-4 space-y-3 text-[0.98rem] text-uling-700">
-                            <li className="flex gap-3">
-                                <span className="font-sign text-pula-600">1</span> Call us for current box sizes and rates.
-                            </li>
-                            <li className="flex gap-3">
-                                <span className="font-sign text-pula-600">2</span> Ask what can and can’t be shipped, so nothing gets held up.
-                            </li>
-                            <li className="flex gap-3">
-                                <span className="font-sign text-pula-600">3</span> Have the full delivery address and a contact number in the Philippines ready.
-                            </li>
-                            <li className="flex gap-3">
-                                <span className="font-sign text-pula-600">4</span> Drop off at {site.address.street}, or schedule a pick-up.
-                            </li>
+                    <div className="lg:col-span-5 lg:col-start-8">
+                        <h3 className="text-[1.6rem]">Before you pack</h3>
+                        <ul className="mt-4 border-t border-line">
+                            {BEFORE_YOU_PACK.map((step) => (
+                                <li key={step} className="border-b border-line py-3.5 leading-relaxed text-ink-2">
+                                    {step}
+                                </li>
+                            ))}
                         </ul>
                     </div>
                 </div>
             </section>
 
             {woodside && (
-                <section aria-label="Also in Woodside" className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
-                    <div className="flex flex-col gap-4 rounded-3xl border-2 border-dashed border-uling-500 p-7 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="flex items-start gap-3 text-lg text-uling-800">
-                            <MapPin className="mt-1 h-5 w-5 shrink-0 text-pula-600" aria-hidden="true" />
-                            <span>
-                                Closer to Roosevelt Ave? Our Woodside branch at <strong>{woodside.address}</strong> also takes balikbayan boxes.
-                            </span>
+                <section aria-labelledby="woodside-title" className="shell grid gap-10 py-20 md:grid-cols-12 md:items-center lg:py-24">
+                    {woodside.photo && <Photo photo={woodside.photo} sizes="(min-width: 768px) 32vw, 92vw" className="aspect-[4/3] w-full md:col-span-5" />}
+                    <div className="md:col-span-6 md:col-start-7">
+                        <h2 id="woodside-title" className="display text-[2rem] sm:text-[2.3rem]">
+                            Closer to Roosevelt Avenue?
+                        </h2>
+                        <p className="mt-3 text-[1.08rem] leading-relaxed text-ink-2">
+                            Our Woodside branch at {woodside.address} also takes balikbayan boxes and padala. It’s near Jollibee and Red Ribbon.
                         </p>
                     </div>
                 </section>

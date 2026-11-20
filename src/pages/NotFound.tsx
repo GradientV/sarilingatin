@@ -1,42 +1,30 @@
-import { ArrowRight } from 'lucide-react';
-import Banderitas from '@/components/brand/Banderitas';
-import Sampaguita from '@/components/brand/Sampaguita';
 import Seo from '@/components/Seo';
+import { ArrowLink } from '@/components/ui/Arrow';
 import { ButtonLink } from '@/components/ui/Button';
-import Signboard from '@/components/ui/Signboard';
 import { nav } from '@/data/site';
 
 export default function NotFound() {
     return (
         <>
             <Seo title="Page not found | Sariling Atin" description="This page doesn’t exist. Find the menu, catering, grocery, padala and visit pages here." />
-            <section className="relative overflow-hidden">
-                <Banderitas />
-                <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-24">
-                    <Sampaguita className="mx-auto h-20 w-20" />
-                    <Signboard tone="red" className="mt-6">
-                        404 · Wala dito
-                    </Signboard>
-                    <h1 className="mt-5 font-display-soft text-5xl leading-none font-black tracking-tight sm:text-7xl">Naligaw ka yata!</h1>
-                    <p className="mt-4 text-xl text-uling-700">Looks like you got lost. This page isn’t here, but the food is.</p>
-                    <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <section className="shell py-20 sm:py-28">
+                <div className="max-w-2xl">
+                    <h1 className="display text-[2.6rem] sm:text-[3.6rem]">We couldn’t find that page</h1>
+                    <p className="mt-5 text-lg leading-relaxed text-ink-2 sm:text-xl">The link may be old or mistyped. Everything else is still here.</p>
+                    <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
                         <ButtonLink to="/" size="lg">
-                            Back home <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                            Back to the home page
                         </ButtonLink>
-                        <ButtonLink to="/menu" variant="gold" size="lg">
-                            See the menu
-                        </ButtonLink>
+                        <ArrowLink to="/menu">See the menu</ArrowLink>
                     </div>
-                    <ul className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[0.98rem] font-semibold">
-                        {nav.map((item) => (
-                            <li key={item.to}>
-                                <ButtonLink to={item.to} variant="cream" size="sm">
-                                    {item.label}
-                                </ButtonLink>
-                            </li>
-                        ))}
-                    </ul>
                 </div>
+                <ul className="mt-16 grid max-w-3xl gap-x-10 border-t border-line sm:grid-cols-2">
+                    {nav.map((item) => (
+                        <li key={item.to} className="border-b border-line-2 py-3.5">
+                            <ArrowLink to={item.to}>{item.label}</ArrowLink>
+                        </li>
+                    ))}
+                </ul>
             </section>
         </>
     );

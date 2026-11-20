@@ -6,7 +6,7 @@ export default function Accessibility() {
     return (
         <>
             <Seo pageId="accessibility" />
-            <LegalPage eyebrow="Accessibility" title="Accessibility" intro="Everyone is welcome at Sariling Atin, online and in person." updated="October 29, 2026">
+            <LegalPage title="Accessibility" intro="Everyone is welcome at Sariling Atin, online and in person." updated="October 29, 2026">
                 <p>We want our website and our store to work for as many people as possible, including people with disabilities.</p>
 
                 <h2>Our goal</h2>

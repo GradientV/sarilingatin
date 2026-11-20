@@ -40,8 +40,12 @@ type PlannerValue = {
     count: number;
     subtotal: number;
     hasPhoneQuotes: boolean;
+    /** false until the saved list has been read back, so the list can say it's loading instead of "empty" */
+    ready: boolean;
     /** the last thing added, read out by the live region */
     announcement: string;
+    /** which line was just added to, and a counter that changes on every add, so its row can light up */
+    lastAdded: { key: string; n: number };
     add: (item: LineItem) => void;
     setQty: (key: string, qty: number) => void;
     remove: (key: string) => void;
@@ -53,6 +57,7 @@ const PlannerContext = createContext<PlannerValue | null>(null);
 export function PlannerProvider({ children }: { children: ReactNode }) {
     const [items, dispatch] = useReducer(reducer, []);
     const [announcement, setAnnouncement] = useState('');
+    const [lastAdded, setLastAdded] = useState({ key: '', n: 0 });
     // true once the saved list has been read back. saving waits for it, so the
     // empty starting list never overwrites what was saved
     const [ready, setReady] = useState(false);
@@ -73,6 +78,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     const add = useCallback((item: LineItem) => {
         dispatch({ type: 'add', item });
         setAnnouncement(`Added to your list: ${item.qty > 1 ? `${item.qty} × ` : ''}${lineLabel(item)}`);
+        setLastAdded((previous) => ({ key: item.key, n: previous.n + 1 }));
     }, []);
     const setQty = useCallback((key: string, qty: number) => dispatch({ type: 'setQty', key, qty }), []);
     const remove = useCallback((key: string) => {
@@ -91,13 +97,15 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
             count: items.length,
             subtotal: subtotal(items),
             hasPhoneQuotes: hasPhoneQuotes(items),
+            ready,
             announcement,
+            lastAdded,
             add,
             setQty,
             remove,
             clear
         }),
-        [items, announcement, add, setQty, remove, clear]
+        [items, ready, announcement, lastAdded, add, setQty, remove, clear]
     );
 
     return <PlannerContext value={value}>{children}</PlannerContext>;

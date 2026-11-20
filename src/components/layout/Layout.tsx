@@ -23,7 +23,7 @@ export default function Layout() {
         <>
             <a
                 href="#main"
-                className="sr-only z-[60] rounded-lg bg-uling-900 px-4 py-2 font-bold text-gata-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+                className="sr-only z-[60] bg-ink px-4 py-2.5 font-semibold text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
             >
                 Skip to content
             </a>

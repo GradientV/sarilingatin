@@ -1,28 +1,17 @@
-// every catering tray with its full and half price. each price is also a button
+// every catering tray with its full and half price. Each price is also a button
 // that adds that tray to the list.
-import { Plus } from 'lucide-react';
 import { CATEGORIES, dishesIn, type Dish } from '@/data/menu';
-import { cn } from '@/lib/cn';
 import { money } from '@/lib/format';
 import { askItem, trayItem, unitItem, type LineItem } from '@/lib/planner';
+import AddButton from './AddButton';
 import { usePlanner } from './PlannerContext';
 
 function PriceButton({ label, price, onAdd, describe }: { label: string; price: string; onAdd: () => void; describe: string }) {
     return (
-        <button
-            type="button"
-            onClick={onAdd}
-            aria-label={describe}
-            className="group inline-flex min-w-[6.75rem] items-center justify-between gap-2 rounded-xl border-2 border-uling-900 bg-gata-50 py-1.5 pr-1.5 pl-3 text-left shadow-[2px_2px_0_0_var(--color-uling-900)] transition hover:-translate-y-px hover:bg-dilaw-200 active:translate-y-px active:shadow-none"
-        >
-            <span className="leading-tight">
-                <span className="block text-[0.62rem] font-bold tracking-[0.08em] text-uling-600 uppercase">{label}</span>
-                <span className="block font-bold text-uling-900 tabular-nums">{price}</span>
-            </span>
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-pula-600 text-white group-hover:bg-pula-700" aria-hidden="true">
-                <Plus className="h-4 w-4" />
-            </span>
-        </button>
+        <AddButton onAdd={onAdd} describe={describe} className="min-w-[6.75rem] px-3 py-1.5">
+            <span className="block text-[0.66rem] font-bold tracking-[0.1em] text-ink-3 uppercase">{label}</span>
+            <span className="block font-semibold tabular-nums">{price}</span>
+        </AddButton>
     );
 }
 
@@ -31,13 +20,13 @@ function DishRow({ dish, add }: { dish: Dish; add: (item: LineItem) => void }) {
     if (!tray) return null;
 
     return (
-        <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <li className="flex flex-col gap-3 border-b border-line-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0">
-                <p className="font-bold text-uling-900">
+                <p className="font-semibold">
                     {dish.name}
-                    {dish.also && <span className="ml-1.5 font-medium text-uling-600">· {dish.also}</span>}
+                    {dish.also && <span className="font-normal text-ink-3"> · {dish.also}</span>}
                 </p>
-                <p className="mt-0.5 text-sm text-uling-600">{dish.description}</p>
+                <p className="mt-0.5 text-[0.93rem] leading-relaxed text-ink-3">{dish.description}</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
                 {tray.unit && typeof tray.full === 'number' && (
@@ -78,37 +67,30 @@ export default function PriceList() {
 
     return (
         <section aria-labelledby="price-list-title">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="font-sign text-[0.7rem] tracking-[0.14em] text-pula-600 uppercase">À la carte</p>
-                    <h3 id="price-list-title" className="mt-1 font-display-soft text-3xl font-black sm:text-4xl">
-                        Trays by the dish
-                    </h3>
-                </div>
-                <p className="text-sm text-uling-600">Full tray / half tray, before tax</p>
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+                <h3 id="price-list-title" className="display text-[1.9rem] sm:text-[2.2rem]">
+                    Trays by the dish
+                </h3>
+                <p className="text-[0.95rem] text-ink-3">Full and half trays, before tax</p>
             </div>
 
-            <nav aria-label="Tray categories" className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1">
-                {categories.map((category) => (
-                    <a
-                        key={category.id}
-                        href={`#trays-${category.id}`}
-                        className="shrink-0 rounded-full border-2 border-uling-900 bg-gata-50 px-3.5 py-1.5 text-sm font-bold whitespace-nowrap hover:bg-dilaw-200"
-                    >
-                        {category.tagalog}
-                        <span className="ml-1 font-medium text-uling-600">{category.english}</span>
-                    </a>
-                ))}
+            <nav aria-label="Tray categories" className="no-scrollbar -mx-5 mt-5 overflow-x-auto border-y border-line px-5 sm:mx-0 sm:px-0">
+                <ul className="flex gap-6">
+                    {categories.map((category) => (
+                        <li key={category.id} className="shrink-0">
+                            <a href={`#trays-${category.id}`} className="block py-3 text-[0.95rem] font-semibold whitespace-nowrap text-ink-3 hover:text-ink hover:underline hover:underline-offset-4">
+                                {category.english}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
             </nav>
 
-            <div className="mt-6 space-y-8">
-                {categories.map((category, index) => (
-                    <div key={category.id} id={`trays-${category.id}`} className="scroll-mt-32">
-                        <h4 className={cn('flex items-baseline gap-3 border-b-2 border-uling-900 pb-2', index > 0 && 'pt-2')}>
-                            <span className="font-display-soft text-2xl font-black italic">{category.tagalog}</span>
-                            <span className="font-sign text-[0.65rem] tracking-[0.14em] text-pula-600 uppercase">{category.english}</span>
-                        </h4>
-                        <ul className="divide-y divide-dashed divide-uling-300">
+            <div className="mt-8 space-y-12">
+                {categories.map((category) => (
+                    <div key={category.id} id={`trays-${category.id}`} className="scroll-mt-28">
+                        <h4 className="border-b border-line pb-2.5 text-[1.6rem]">{category.english}</h4>
+                        <ul>
                             {dishesIn(category.id).map((dish) => (
                                 <DishRow key={dish.id} dish={dish} add={add} />
                             ))}

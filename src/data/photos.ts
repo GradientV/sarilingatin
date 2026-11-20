@@ -43,7 +43,7 @@ export const PHOTOS = {
     handaanSpread: {
         src: '/images/food/handaan-spread.webp',
         alt: 'A party spread with a whole roast pig, fried milkfish, kinilaw and shrimp noodles on banana leaves',
-        caption: 'A handaan spread',
+        caption: 'A party spread: lechon, fried bangus, kinilaw and pancit',
         focus: '45% 50%'
     },
     crispyPancit: {
@@ -55,7 +55,7 @@ export const PHOTOS = {
     noodleSoup: {
         src: '/images/food/noodle-soup.webp',
         alt: 'A bowl of noodle soup with egg noodles, boiled eggs and vegetables',
-        caption: 'Mainit na sabaw: noodle soup with egg'
+        caption: 'Noodle soup with egg'
     },
     taho: {
         src: '/images/food/taho.webp',
@@ -72,18 +72,18 @@ export const PHOTOS = {
     steamTableBbq: {
         src: '/images/counter/steam-table-bbq.webp',
         alt: 'Steam-table trays of stews, vegetables and fried pork beside a stack of barbecue skewers, against a red wall',
-        caption: 'Point at what looks good',
+        caption: 'Stews, vegetables and barbecue at the counter',
         focus: '45% 50%'
     },
     steamTableCloseup: {
         src: '/images/counter/steam-table-closeup.webp',
         alt: 'Close view of steam-table trays of adobo, vegetables in coconut milk and stews',
-        caption: 'Today’s ulam'
+        caption: 'Adobo, vegetables in coconut milk and stews'
     },
     mustTry: {
         src: '/images/counter/must-try.webp',
         alt: 'The steam table with a handwritten “Must try” sign above the trays',
-        caption: 'Ask what’s new on the counter'
+        caption: 'The day’s must-try, marked at the counter'
     },
     elmhurstCounter: {
         src: '/images/store/elmhurst-counter.webp',
@@ -100,7 +100,7 @@ export const PHOTOS = {
     grocerySnacks: {
         src: '/images/store/grocery-snacks.webp',
         alt: 'A grocery aisle of colorful Filipino snack bags and boxes',
-        caption: 'The chichirya aisle',
+        caption: 'Snacks from back home',
         focus: '50% 40%'
     },
     groceryFridge: {
@@ -117,7 +117,7 @@ export const PHOTOS = {
     holidayDining: {
         src: '/images/store/holiday-dining.webp',
         alt: 'A dining room decorated for Christmas with garlands, lanterns and a tree by the window',
-        caption: 'Pasko at Sariling Atin',
+        caption: 'The dining room at Christmas',
         focus: '50% 40%'
     },
     tenthAnniversary: {

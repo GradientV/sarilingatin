@@ -1,59 +1,51 @@
-// the opening band of every inside page: a Tagalog signboard, the English headline,
-// a short intro and (optionally) a photo in a capiz-window frame.
+// the opening of every inside page. Two looks:
+//   photo: the headline and intro on paper, with one of the store's photos beside it, big
+//   dark:  the headline on charcoal, with a photo faded in behind it (`backdrop`)
 import type { ReactNode } from 'react';
-import Banderitas from '@/components/brand/Banderitas';
-import Photo from '@/components/ui/Photo';
-import Signboard from '@/components/ui/Signboard';
-import type { PhotoKey } from '@/data/photos';
-import { PHOTOS } from '@/data/photos';
-import { cn } from '@/lib/cn';
+import Photo, { Backdrop } from '@/components/ui/Photo';
+import { PHOTOS, type PhotoKey } from '@/data/photos';
 
 type Props = {
-    eyebrow: string;
     title: ReactNode;
     intro: ReactNode;
-    photo?: PhotoKey;
-    /** a custom visual instead of a photo */
-    art?: ReactNode;
+    /** buttons and links under the intro */
     children?: ReactNode;
-    tone?: 'cream' | 'red' | 'sea';
-};
+} & ({ photo: PhotoKey; backdrop?: never } | { backdrop: PhotoKey; photo?: never });
 
-const TONES = {
-    cream: { section: 'bg-gata-100', title: 'text-uling-900', intro: 'text-uling-700', sign: 'gold' as const, weave: 'text-gata-300/70' },
-    red: { section: 'bg-pula-700', title: 'text-gata-50', intro: 'text-gata-200', sign: 'gold' as const, weave: 'text-pula-900/45' },
-    sea: { section: 'bg-dagat-800', title: 'text-gata-50', intro: 'text-dagat-100', sign: 'gold' as const, weave: 'text-dagat-900/50' }
-};
+const H1 = 'display text-[2.55rem] leading-[1.02] sm:text-[3.3rem] lg:text-[3.85rem]';
 
-export default function PageHero({ eyebrow, title, intro, photo, art, children, tone = 'cream' }: Props) {
-    const style = TONES[tone];
+export default function PageHero({ title, intro, children, photo, backdrop }: Props) {
+    if (backdrop) {
+        return (
+            <section className="on-dark relative isolate overflow-hidden bg-night text-white/80">
+                {/* softened so any signs in the photo read as texture, not as words or numbers */}
+                <Backdrop photo={backdrop} priority className="scale-110 opacity-[0.3] blur-[6px]" />
+                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/80 to-night/30" />
+                <div className="shell py-20 sm:py-24 lg:py-32">
+                    <div className="max-w-2xl">
+                        <h1 className={H1}>{title}</h1>
+                        <div className="mt-6 max-w-xl text-lg leading-relaxed sm:text-xl">{intro}</div>
+                        {children && <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">{children}</div>}
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    const caption = photo ? PHOTOS[photo].caption : undefined;
 
     return (
-        <section className={cn('relative overflow-hidden', style.section)}>
-            <div aria-hidden="true" className={cn('banig pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 lg:block', style.weave)} />
-            <Banderitas className="relative" />
-            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-8 pb-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:pt-10 lg:pb-20">
-                <div>
-                    <Signboard tone={style.sign}>{eyebrow}</Signboard>
-                    <h1 className={cn('mt-5 font-display-soft text-[2.75rem] leading-[0.98] font-black tracking-tight sm:text-6xl lg:text-[4.25rem]', style.title)}>
-                        {title}
-                    </h1>
-                    <div className={cn('mt-5 max-w-xl text-lg leading-relaxed sm:text-xl', style.intro)}>{intro}</div>
-                    {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+        <section className="border-b border-line">
+            <div className="shell grid gap-12 pt-12 pb-16 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-20">
+                <div className="lg:col-span-6">
+                    <h1 className={H1}>{title}</h1>
+                    <div className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">{intro}</div>
+                    {children && <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">{children}</div>}
                 </div>
-
-                {art && !photo && <div className="relative mx-auto w-full max-w-md">{art}</div>}
-
                 {photo && (
-                    <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
-                        <div className="capiz rounded-[28px] border-2 border-uling-900 p-3 shadow-sign-lg">
-                            <Photo photo={photo} sizes="(min-width: 1024px) 38vw, 90vw" priority className="aspect-[4/3] w-full rounded-[18px] border-2 border-uling-900" />
-                        </div>
-                        {PHOTOS[photo].caption && (
-                            <figcaption className="absolute -bottom-4 left-6 rotate-[-2deg]">
-                                <Signboard tone="cream">{PHOTOS[photo].caption}</Signboard>
-                            </figcaption>
-                        )}
+                    <figure className="lg:col-span-6">
+                        <Photo photo={photo} sizes="(min-width: 1024px) 46vw, 92vw" priority className="aspect-[4/3] w-full" />
+                        {caption && <figcaption className="mt-3 text-[0.9rem] text-ink-3">{caption}</figcaption>}
                     </figure>
                 )}
             </div>
