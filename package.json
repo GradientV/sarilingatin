@@ -1,6 +1,7 @@
 {
     "name": "sariling-atin",
     "private": true,
+    "license": "UNLICENSED",
     "version": "1.0.0",
     "type": "module",
     "description": "Website for Sariling Atin, a Filipino grill & grocery at 89-12 Queens Blvd, Elmhurst, Queens. Built by GradientV.",

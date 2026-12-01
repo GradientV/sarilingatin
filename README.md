@@ -89,3 +89,7 @@ Import the repo; `vercel.json` sets the build command (`npm run build`), output 
 - Photos: Sariling Atin's Facebook page, used for their own website.
 - Fonts: Source Serif 4 and Hanken Grotesk (SIL Open Font License), self-hosted via Fontsource.
 - Icons: Lucide (ISC), for the menu and close buttons.
+
+## License
+
+Copyright (c) 2026 GradientV LLC. All rights reserved. See [LICENSE](LICENSE).

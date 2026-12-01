@@ -4,10 +4,8 @@
 /**
  * the address the site will live at. used for canonical links, the sitemap,
  * social previews and structured data.
- * PLACEHOLDER: the store's old domain (sarilingatinelmhurst.com) no longer resolves.
- * swap in the real domain once it's bought, then rebuild.
  */
-export const SITE_URL = 'https://www.sarilingatinelmhurst.com';
+export const SITE_URL = 'https://www.sarilingatinnyc.com';
 
 export const site = {
     name: 'Sariling Atin',
