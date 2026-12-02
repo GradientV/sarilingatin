@@ -80,7 +80,7 @@ export default function Story() {
                 <SectionHeading
                     id="stores-title"
                     title="The family’s other stores"
-                    intro={<p>Elmhurst is one of several Sariling Atin stores the family runs in New York and New Jersey.</p>}
+                    intro={<p>Elmhurst is the family’s store in New York. They also run Sariling Atin stores in New Jersey.</p>}
                 />
                 <SisterStores className="mt-12" />
             </section>

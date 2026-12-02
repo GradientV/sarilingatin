@@ -14,7 +14,7 @@ export function llmsTxt(): string {
     lines.push(`# ${site.name}`);
     lines.push('');
     lines.push(
-        `> ${site.name} (${site.legalName}) is a ${ONE_LINER.charAt(0).toLowerCase()}${ONE_LINER.slice(1)} Address: ${site.address.street}, ${site.address.city}, ${site.address.borough}, ${site.address.region} ${site.address.postalCode}, across Queens Blvd from Queens Center mall. Hours: ${hoursSummary}. Padala (remittance) counter: daily ${formatRange(remittanceHours)}. Phone: ${site.phone.display}. Fax: ${site.fax.display}. Facebook: ${site.facebook}. "Sariling atin" is Tagalog for "${site.meaning}."`
+        `> ${site.name} (${site.legalName}) is a ${ONE_LINER.charAt(0).toLowerCase()}${ONE_LINER.slice(1)} Address: ${site.address.street}, ${site.address.city}, ${site.address.borough}, ${site.address.region} ${site.address.postalCode}, across Queens Blvd from Queens Center mall. Hours: ${hoursSummary}. Padala (remittance) counter: daily ${formatRange(remittanceHours)}. Phone: ${site.phone.display}. Facebook: ${site.facebook}. "Sariling atin" is Tagalog for "${site.meaning}."`
     );
     lines.push('');
     lines.push('## Pages');

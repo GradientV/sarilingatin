@@ -46,8 +46,8 @@ Needs Node 22.18 or newer (the scripts in `scripts/` are TypeScript run directly
 
 Everything the store might change lives in `src/data/`. No component edits needed.
 
-- **`site.ts`**: name, address, phone, fax, hours, padala hours, Facebook, nav, and `SITE_URL` (the domain). The open/closed line, hours table, footer, structured data and llms.txt all read from here.
-- **`menu.ts`**: every dish (name, description, category, tags, full/half tray price), the favorites strip, the party-tray set and lechon sizes. To change a price, edit `tray.full` / `tray.half`. Delete a dish's `tray` to keep it on the menu but off the catering price list.
+- **`site.ts`**: name, address, phone, hours, padala hours, Facebook, nav, and `SITE_URL` (the domain). The open/closed line, hours table, footer, structured data and llms.txt all read from here.
+- **`menu.ts`**: every dish (name, description, category, tags, catering price), the favorites strip, the party-tray set and lechon sizes. Prices follow the store's 2026 catering menu. To change a tray price, edit `tray.full` / `tray.half`; things sold one at a time use `tray.each` (`{ price: 3.95, per: 'stick' }`), and market-price trays use `tray.full = 'MP'`. Delete a dish's `tray` to keep it on the menu but off the catering price list.
 - **`story.ts`**: timeline, press links, the other Sariling Atin stores.
 - **`grocery.ts`**: the aisles on the grocery page.
 - **`photos.ts`**: every photo's file, alt text and caption.
@@ -71,7 +71,7 @@ To add one:
 
 ## How the catering planner works
 
-There's no backend and no form. Visitors add trays, the party set or a lechon to "My list" and see an estimated subtotal; the list is saved in their browser's localStorage and never sent anywhere. They place the order by phone (or fax), and can copy the list first. Logic: `src/lib/planner.ts`; state: `src/components/planner/PlannerContext.tsx`.
+There's no backend and no form. Visitors add trays, the party set or a lechon to "My list" and see an estimated subtotal; the list is saved in their browser's localStorage and never sent anywhere. They place the order by phone, and can copy the list first. Logic: `src/lib/planner.ts`; state: `src/components/planner/PlannerContext.tsx`.
 
 ## SEO and sharing
 

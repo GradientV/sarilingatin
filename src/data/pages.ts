@@ -4,6 +4,7 @@
 //
 // adding a page: one entry here, one component in src/pages, and one line in
 // PAGE_COMPONENTS (App.tsx).
+import { PARTY_SET } from './menu';
 import { SITE_URL } from './site';
 
 export type PageId =
@@ -57,7 +58,7 @@ export const PAGES: Page[] = [
         path: '/catering',
         title: 'Filipino Catering, Party Trays & Lechon in Queens | Sariling Atin',
         description:
-            'Filipino party trays for every handaan: full and half trays, the 12-tray party set for $449 + tax, and whole lechon. Plan your order online, then call (718) 397-1200.',
+            `Filipino party trays for every handaan: full and half trays, the 12-tray party set for $${PARTY_SET.price} + tax, and whole lechon. Plan your order online, then call (718) 397-1200.`,
         priority: 0.9,
         changefreq: 'monthly',
         lastmod: UPDATED

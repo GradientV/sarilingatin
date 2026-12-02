@@ -31,9 +31,9 @@ export const TIMELINE: Milestone[] = [
         body: 'Within months, CBS New York named it one of the city’s five best restaurants for Filipino food. The New York Times followed in its Hungry City column, and The Village Voice put breakfast here on its list of the city’s best.'
     },
     {
-        year: '2016–19',
+        year: '2018–19',
         title: 'Growing the family',
-        body: 'A grill and pastry shop in Woodside, then stores in Bergenfield (2018) and Jersey City (2019).'
+        body: 'New stores in Bergenfield, New Jersey (2018) and Jersey City (2019).'
     },
     {
         year: '2023',
@@ -43,7 +43,7 @@ export const TIMELINE: Milestone[] = [
     {
         year: '2024',
         title: 'Ten years on the boulevard',
-        body: 'A new Woodside branch opened on Roosevelt Ave in January. On April 5 the Elmhurst store turned ten, and that September the turo-turo counter moved back inside the grocery.'
+        body: 'On April 5 the Elmhurst store turned ten, and that September the turo-turo counter moved back inside the grocery.'
     }
 ];
 
@@ -108,16 +108,11 @@ export type SisterStore = {
 
 /**
  * the other Sariling Atin stores, as of the family's 2025 balikbayan-box flyer and
- * their Facebook posts. CONFIRM WITH THE CLIENT before launch, then edit or empty this list.
+ * their Facebook posts. The Woodside store is gone: the client said on Dec 1, 2026 that
+ * they don't have a Woodside location anymore. CONFIRM THE REST WITH THE CLIENT, then
+ * edit or empty this list.
  */
 export const SISTER_STORES: SisterStore[] = [
-    {
-        name: 'Sariling Atin Woodside',
-        area: 'Woodside, Queens',
-        address: '68-10 Roosevelt Ave, Woodside, NY 11377',
-        note: 'Groceries, balikbayan boxes and padala, near Jollibee and Red Ribbon. Opened January 2024.',
-        photo: 'woodsideStorefront'
-    },
     {
         name: 'Sariling Atin Bergenfield',
         area: 'Bergenfield, NJ',

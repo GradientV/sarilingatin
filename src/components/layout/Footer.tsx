@@ -21,7 +21,7 @@ export default function Footer() {
             <div className="shell pt-16 lg:pt-20">
                 <div className="flex flex-col gap-8 border-b border-white/15 pb-12 lg:flex-row lg:items-end lg:justify-between">
                     <Link to="/" aria-label="Sariling Atin home" className="self-start">
-                        <Logo tone="paper" />
+                        <Logo variant="full" className="h-32 sm:h-36" />
                     </Link>
                     <p className="display max-w-lg text-[1.75rem] leading-[1.15] text-paper sm:text-[2.05rem] lg:text-right">Family-run on Queens Boulevard since 2014.</p>
                 </div>
@@ -41,7 +41,6 @@ export default function Footer() {
                                 {site.phone.display}
                             </a>
                         </p>
-                        <p className="tabular-nums">Fax {site.fax.display}</p>
                     </address>
                     <a href={site.facebook} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2.5 text-white/78 hover:text-white" aria-label="Sariling Atin on Facebook">
                         <FacebookIcon className="h-[1.15rem] w-[1.15rem]" />

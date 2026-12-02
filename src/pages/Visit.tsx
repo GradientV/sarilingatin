@@ -31,7 +31,11 @@ export default function Visit() {
             <Seo pageId="visit" schema={storeSchema()} />
             <PageHero
                 photo="elmhurstCounter"
-                title="Visit us at 89-12 Queens Blvd"
+                title={
+                    <>
+                        Visit us at <span className="whitespace-nowrap">89-12 Queens Blvd</span>
+                    </>
+                }
                 intro={<p>On the south side of Queens Boulevard in Elmhurst, across from Queens Center mall. Open every day.</p>}
             >
                 <ButtonAnchor href={site.links.directions} size="lg">
@@ -58,7 +62,6 @@ export default function Visit() {
                                 {site.phone.display}
                             </a>
                         </p>
-                        <p className="mt-2 text-ink-2 tabular-nums">Fax {site.fax.display}, for catering orders</p>
                         <p className="mt-5">
                             <OutLink href={site.facebook}>Message us on Facebook</OutLink>
                         </p>
@@ -114,8 +117,8 @@ export default function Visit() {
             <section aria-labelledby="sister-title" className="shell py-20 lg:py-28">
                 <SectionHeading
                     id="sister-title"
-                    title="Our other stores in Queens and New Jersey"
-                    intro={<p>Not near Elmhurst? The Sariling Atin family runs stores in Queens and New Jersey too.</p>}
+                    title="Our other stores, in New Jersey"
+                    intro={<p>Not near Elmhurst? The Sariling Atin family also runs stores in New Jersey.</p>}
                 />
                 <SisterStores className="mt-12" />
             </section>

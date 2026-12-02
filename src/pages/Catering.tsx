@@ -11,7 +11,7 @@ import Seo from '@/components/Seo';
 import { OutLink } from '@/components/ui/Arrow';
 import { ButtonAnchor } from '@/components/ui/Button';
 import SectionHeading from '@/components/ui/SectionHeading';
-import { TRAY_FACTS } from '@/data/menu';
+import { TRAY_DISH_COUNT, TRAY_FACTS } from '@/data/menu';
 import { site } from '@/data/site';
 import { storeSchema } from '@/lib/schema';
 
@@ -32,7 +32,7 @@ export default function Catering() {
                 title="Party trays and whole lechon, ready for pickup"
                 intro={
                     <p>
-                        Birthdays, baptisms, debuts, graduations, fiestas and Noche Buena. Order any of more than 70 dishes by the full or half tray, choose the 12-tray party set,
+                        Birthdays, baptisms, debuts, graduations, fiestas and Noche Buena. Order any of {TRAY_DISH_COUNT} dishes by the full or half tray, choose the 12-tray party set,
                         or make it a fiesta with a whole lechon.
                     </p>
                 }
@@ -70,7 +70,7 @@ export default function Catering() {
                         intro={
                             <p>
                                 Add trays, the party set or a lechon to your list and watch the estimate add up. The list stays on this device; nothing is sent. When it looks right,
-                                call {site.phone.display} (or fax {site.fax.display}) and we’ll confirm what’s available, your pickup time and the final price. The more notice the
+                                call {site.phone.display} and we’ll confirm what’s available, your pickup time and the final price. The more notice the
                                 better, especially for lechon and anything around the holidays.
                             </p>
                         }

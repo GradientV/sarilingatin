@@ -73,7 +73,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             <div className="flex min-h-full flex-col">
                 <div className="shell flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line">
                     <Link to="/" onClick={onClose} aria-label="Sariling Atin home">
-                        <Logo size="sm" />
+                        <Logo className="h-9 sm:h-10 xl:h-12" />
                     </Link>
                     <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 grid h-11 w-11 place-items-center text-ink">
                         <X className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
@@ -125,7 +125,7 @@ export default function Header() {
             <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/90">
                 <div className="shell flex h-[4.5rem] items-center gap-4">
                     <Link to="/" aria-label="Sariling Atin home" className="shrink-0">
-                        <Logo size="sm" />
+                        <Logo className="h-9 sm:h-10 xl:h-12" />
                     </Link>
 
                     <nav aria-label="Main" className="ml-auto hidden h-full xl:block">

@@ -150,7 +150,7 @@ export default function PlannerSummary({ className, headerAction }: Props) {
                             </span>
                             <span className="display text-[1.9rem] tabular-nums">{moneyExact(subtotal)}</span>
                         </div>
-                        {hasPhoneQuotes && <p className="mt-2 text-[0.82rem] text-ink-3">Plus the items marked “market price” or “price by phone,” quoted when you call.</p>}
+                        {hasPhoneQuotes && <p className="mt-2 text-[0.82rem] text-ink-3">Plus anything at market price, quoted when you call.</p>}
                     </div>
                 </>
             )}
@@ -170,8 +170,8 @@ export default function PlannerSummary({ className, headerAction }: Props) {
                     </div>
                 )}
                 <p className="text-[0.82rem] leading-relaxed text-ink-3">
-                    This list stays on your device and isn’t sent to us. Orders are placed by phone (or fax at {site.fax.display}); we’ll confirm what’s available, your pickup time
-                    and the final total. {TRAY_FACTS.note}
+                    This list stays on your device and isn’t sent to us. Orders are placed by phone; we’ll confirm what’s available, your pickup time and the final total.{' '}
+                    {TRAY_FACTS.note}
                 </p>
             </div>
         </div>

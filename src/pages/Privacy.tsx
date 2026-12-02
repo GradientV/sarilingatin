@@ -7,7 +7,7 @@ export default function Privacy() {
     return (
         <>
             <Seo pageId="privacy" />
-            <LegalPage title="Privacy Policy" intro="How this website handles your information, in plain English." updated="October 29, 2026">
+            <LegalPage title="Privacy Policy" intro="How this website handles your information, in plain English." updated="December 1, 2026">
                 <p>
                     {site.legalName} (“Sariling Atin,” “we,” “us”) respects your privacy. This policy explains what information the website at{' '}
                     <a href={SITE_URL}>{SITE_URL.replace('https://', '')}</a> collects, why, and the choices you have.
@@ -30,7 +30,7 @@ export default function Privacy() {
                 <h2>What we collect</h2>
                 <h3>Information you choose to give us</h3>
                 <p>
-                    When you call, fax, message us on Facebook or order in the store, we receive whatever you share, such as your name, phone number and order details. We use it to answer
+                    When you call, message us on Facebook or order in the store, we receive whatever you share, such as your name, phone number and order details. We use it to answer
                     you and to prepare your order.
                 </p>
                 <h3>Your catering list</h3>

@@ -7,7 +7,7 @@ export default function Terms() {
     return (
         <>
             <Seo pageId="terms" />
-            <LegalPage title="Terms of Use" intro="The basics of using our website and catering planner. They’re short, promise." updated="October 29, 2026">
+            <LegalPage title="Terms of Use" intro="The basics of using our website and catering planner. They’re short, promise." updated="December 1, 2026">
                 <p>
                     Welcome to the website of {site.legalName} (“Sariling Atin,” “we,” “us”). By using this site, you agree to these terms. Our{' '}
                     <Link to="/privacy">Privacy Policy</Link> explains how we handle information.
@@ -29,7 +29,7 @@ export default function Terms() {
                 <h2>The catering planner is an estimate, not an order</h2>
                 <p>
                     The planner on our <Link to="/catering">catering page</Link> helps you put a list together and estimate a subtotal. Using it doesn’t place an order, reserve a date or
-                    create a price quote. Orders are placed by phone, fax or in person, and are final only once we confirm availability, pickup time and the total.
+                    create a price quote. Orders are placed by phone or in person, and are final only once we confirm availability, pickup time and the total.
                 </p>
 
                 <h2>Allergies and dietary needs</h2>

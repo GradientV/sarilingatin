@@ -30,8 +30,6 @@ export default function LegalPage({ title, intro, updated, children }: Props) {
                         <br />
                         Phone: <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
                         <br />
-                        Fax: {site.fax.display}
-                        <br />
                         Facebook:{' '}
                         <a href={site.facebook} target="_blank" rel="noreferrer">
                             {site.facebookHandle}

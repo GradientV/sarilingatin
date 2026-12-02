@@ -30,7 +30,6 @@ export const site = {
     geo: { lat: 40.7343164, lng: -73.8745315 },
 
     phone: { display: '(718) 397-1200', tel: '+17183971200' },
-    fax: { display: '(718) 397-1201', tel: '+17183971201' },
 
     facebook: 'https://www.facebook.com/SarilingAtinInc/',
     facebookHandle: '@SarilingAtinInc',

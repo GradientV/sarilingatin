@@ -1,4 +1,4 @@
-// the 12-tray party set ($449 + tax). The store's rule: you choose only from
+// the 12-tray party set (price in PARTY_SET, src/data/menu.ts). The store's rule: you choose only from
 // this set, no swaps, so the picker only offers the options on their menu.
 import { useId, useState } from 'react';
 import { buttonClasses } from '@/components/ui/Button';

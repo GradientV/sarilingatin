@@ -11,6 +11,14 @@ export type TraySize = 'full' | 'half';
 export type LechonSize = (typeof LECHON_SIZES)[number]['id'];
 export type PartyPicks = Partial<Record<PartySlotId, string[]>>;
 
+/**
+ * one line on the list:
+ *   tray:   a full or half tray at a set price
+ *   unit:   sold one at a time (per stick, piece or pound); qty is how many
+ *   ask:    a tray at market price, quoted when the customer calls
+ *   party:  the 12-tray party set with its picks
+ *   lechon: a whole roast pig, at market price
+ */
 export type LineItem =
     | { key: string; kind: 'tray'; dishId: string; size: TraySize; qty: number }
     | { key: string; kind: 'unit'; dishId: string; qty: number }
@@ -38,10 +46,8 @@ export function unitPrice(item: LineItem): number | null {
             const price = dishById(item.dishId)?.tray?.[item.size];
             return typeof price === 'number' ? price : null;
         }
-        case 'unit': {
-            const price = dishById(item.dishId)?.tray?.full;
-            return typeof price === 'number' ? price : null;
-        }
+        case 'unit':
+            return dishById(item.dishId)?.tray?.each?.price ?? null;
         case 'party':
             return PARTY_SET.price;
         case 'ask':
@@ -67,7 +73,7 @@ export function lineLabel(item: LineItem): string {
             return `${dishById(item.dishId)?.name ?? item.dishId}, ${item.size} tray`;
         case 'unit': {
             const dish = dishById(item.dishId);
-            return `${dish?.name ?? item.dishId} (${dish?.tray?.unit ?? 'each'})`;
+            return `${dish?.name ?? item.dishId} (per ${dish?.tray?.each?.per ?? 'piece'})`;
         }
         case 'ask':
             return `${dishById(item.dishId)?.name ?? item.dishId}, tray`;
@@ -86,10 +92,9 @@ export function partyLines(picks: PartyPicks): string[] {
 }
 
 export function priceNote(item: LineItem): string {
-    if (item.kind === 'lechon') return 'market price';
-    if (item.kind === 'ask') return 'price by phone';
+    if (item.kind === 'lechon' || item.kind === 'ask') return 'market price';
     const total = lineTotal(item);
-    return total === null ? 'price by phone' : moneyExact(total);
+    return total === null ? 'market price' : moneyExact(total);
 }
 
 /** the text that "Copy list" puts on the clipboard */
@@ -102,7 +107,7 @@ export function orderText(items: LineItem[]): string {
         }
     }
     lines.push('');
-    lines.push(`Estimated subtotal: ${moneyExact(subtotal(items))} + tax${hasPhoneQuotes(items) ? ' (plus items priced by phone)' : ''}`);
+    lines.push(`Estimated subtotal: ${moneyExact(subtotal(items))} + tax${hasPhoneQuotes(items) ? ' (plus items at market price)' : ''}`);
     lines.push('Prices are subject to change. Final total confirmed by phone.');
     lines.push(`${site.phone.display} · ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`);
     return lines.join('\n');
@@ -118,9 +123,9 @@ export function sanitize(raw: unknown): LineItem[] {
         if (entry.kind === 'tray' && typeof entry.dishId === 'string' && (entry.size === 'full' || entry.size === 'half')) {
             if (typeof dishById(entry.dishId)?.tray?.[entry.size] === 'number') clean.push(trayItem(entry.dishId, entry.size, qty));
         } else if (entry.kind === 'unit' && typeof entry.dishId === 'string') {
-            if (dishById(entry.dishId)?.tray?.unit) clean.push(unitItem(entry.dishId, qty));
+            if (dishById(entry.dishId)?.tray?.each) clean.push(unitItem(entry.dishId, qty));
         } else if (entry.kind === 'ask' && typeof entry.dishId === 'string') {
-            if (dishById(entry.dishId)?.tray?.full === 'ask') clean.push(askItem(entry.dishId, qty));
+            if (dishById(entry.dishId)?.tray?.full === 'MP') clean.push(askItem(entry.dishId, qty));
         } else if (entry.kind === 'lechon' && LECHON_SIZES.some((size) => size.id === entry.size)) {
             clean.push(lechonItem(entry.size as LechonSize, qty));
         } else if (entry.kind === 'party' && entry.picks && typeof entry.picks === 'object') {

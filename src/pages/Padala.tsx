@@ -2,11 +2,9 @@ import PageHero from '@/components/PageHero';
 import Seo from '@/components/Seo';
 import { OutLink } from '@/components/ui/Arrow';
 import { ButtonAnchor } from '@/components/ui/Button';
-import Photo from '@/components/ui/Photo';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { useHydrated } from '@/hooks/useHydrated';
 import { remittanceHours, site } from '@/data/site';
-import { SISTER_STORES } from '@/data/story';
 import { formatRange, isWithin } from '@/lib/hours';
 import { storeSchema } from '@/lib/schema';
 
@@ -31,13 +29,11 @@ const BEFORE_YOU_PACK = [
 ];
 
 export default function Padala() {
-    const woodside = SISTER_STORES.find((store) => store.area.startsWith('Woodside'));
-
     return (
         <>
             <Seo pageId="padala" schema={storeSchema()} />
             <PageHero
-                backdrop="woodsideStorefront"
+                backdrop="grocerySnacks"
                 title={'Balikbayan boxes and pera padala to the Philippines'}
                 intro={
                     <p>
@@ -125,20 +121,6 @@ export default function Padala() {
                     </div>
                 </div>
             </section>
-
-            {woodside && (
-                <section aria-labelledby="woodside-title" className="shell grid gap-10 py-20 md:grid-cols-12 md:items-center lg:py-24">
-                    {woodside.photo && <Photo photo={woodside.photo} sizes="(min-width: 768px) 32vw, 92vw" className="aspect-[4/3] w-full md:col-span-5" />}
-                    <div className="md:col-span-6 md:col-start-7">
-                        <h2 id="woodside-title" className="display text-[2rem] sm:text-[2.3rem]">
-                            Closer to Roosevelt Avenue?
-                        </h2>
-                        <p className="mt-3 text-[1.08rem] leading-relaxed text-ink-2">
-                            Our Woodside branch at {woodside.address} also takes balikbayan boxes and padala. It’s near Jollibee and Red Ribbon.
-                        </p>
-                    </div>
-                </section>
-            )}
         </>
     );
 }

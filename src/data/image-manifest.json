@@ -158,13 +158,5 @@
             "w": 720,
             "h": 960
         }
-    },
-    "/images/store/woodside-storefront.webp": {
-        "w": 1200,
-        "h": 1600,
-        "sm": {
-            "w": 720,
-            "h": 960
-        }
     }
 }

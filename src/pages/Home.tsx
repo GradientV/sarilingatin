@@ -10,7 +10,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import Photo, { Backdrop } from '@/components/ui/Photo';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { AISLES } from '@/data/grocery';
-import { LECHON_SIZES, PARTY_SET, TRAY_FACTS } from '@/data/menu';
+import { LECHON_SIZES, PARTY_SET, TRAY_DISH_COUNT, TRAY_FACTS } from '@/data/menu';
 import { remittanceHours, site } from '@/data/site';
 import { ANNIVERSARY_QUOTE } from '@/data/story';
 import { formatRange } from '@/lib/hours';
@@ -127,8 +127,8 @@ function Catering() {
                         title="Party trays and whole lechon for your next handaan"
                         intro={
                             <p>
-                                More than 70 dishes by the full or half tray, a 12-tray party set, and whole roast pig. Plan your order here, then call it in and pick it up in
-                                Elmhurst.
+                                {TRAY_DISH_COUNT} dishes by the full or half tray, a 12-tray party set, and whole roast pig. Plan your order here, then call it in and pick it up
+                                in Elmhurst.
                             </p>
                         }
                     >
@@ -153,8 +153,8 @@ function Catering() {
 function Padala() {
     return (
         <section aria-labelledby="padala-title" className="on-dark relative isolate overflow-hidden bg-night text-white/78">
-            {/* softened so the signs read as texture, not as words or numbers */}
-            <Backdrop photo="woodsideStorefront" position="50% 36%" className="scale-110 opacity-[0.28] blur-[6px]" />
+            {/* the grocery aisle, softened into texture: the goods families pack into their boxes */}
+            <Backdrop photo="grocerySnacks" position="50% 45%" className="scale-110 opacity-[0.3] blur-[4px]" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-night via-night/85 to-night/35" />
             <div className="shell grid gap-14 py-20 lg:grid-cols-12 lg:gap-10 lg:py-28">
                 <div className="lg:col-span-6">
@@ -284,7 +284,11 @@ function Visit() {
                 <div className="lg:col-span-5">
                     <SectionHeading
                         id="visit-title"
-                        title={'89-12 Queens Blvd, across from Queens Center'}
+                        title={
+                            <>
+                                <span className="whitespace-nowrap">89-12 Queens Blvd</span>, across from Queens{' '}Center
+                            </>
+                        }
                         intro={<p>On the south side of the boulevard in Elmhurst. Take the M or R train to Woodhaven Blvd and walk a few minutes west.</p>}
                     />
                     <HoursTable className="mt-9" />

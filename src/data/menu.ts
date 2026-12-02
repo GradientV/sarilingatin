@@ -1,16 +1,18 @@
 // the kitchen's dishes, grouped the way Filipinos order: by what's in the pot.
 //
-// tray prices come from the store's own catering menu (posted on their Facebook
-// page in 2025): full tray / half tray, in dollars, before tax. the menu itself says
-// "prices are subject to change without prior notice", and so does the site.
+// prices come from the store's own 2026 catering menu (the "SA Elmhurst Catering Menu
+// 2026" PDF the store sent on Dec 1, 2026): full tray / half tray in dollars, before
+// tax, plus the things sold by the piece or the pound and the ones at market price.
+// the menu itself says prices can change without prior notice, and so does the site.
 //
 // the turo-turo counter changes every day, so the menu page shows these as
 // "what our kitchen makes", not "what's out right now".
 //
 // editing:
-//   - change a price: edit tray.full / tray.half
+//   - change a tray price: edit tray.full / tray.half
+//   - sold by the piece or pound: tray.each = { price, per: 'piece' | 'stick' | 'pound' }
+//   - market price (quoted when people call): tray.full = 'MP'
 //   - hide a dish from the catering price list: delete its `tray`
-//   - market price: tray: { full: 'MP', half: null }
 
 export type CategoryId = 'baboy' | 'manok' | 'baka' | 'kambing' | 'dagat' | 'gulay' | 'pancit' | 'kanin' | 'merienda';
 
@@ -24,9 +26,9 @@ export type Category = {
 export const CATEGORIES: Category[] = [
     { id: 'baboy', tagalog: 'Baboy', english: 'Pork', blurb: 'Adobo, sisig, crackling lechon kawali and the barbecue people line up for.' },
     { id: 'manok', tagalog: 'Manok', english: 'Chicken', blurb: 'Braised, stewed and fried, from adobo to afritada.' },
-    { id: 'baka', tagalog: 'Baka', english: 'Beef', blurb: 'Slow-cooked stews: kaldereta, mechado, and oxtail kare-kare.' },
+    { id: 'baka', tagalog: 'Baka', english: 'Beef', blurb: 'Slow-cooked stews: kaldereta, mechado and kare-kare.' },
     { id: 'kambing', tagalog: 'Kambing', english: 'Goat', blurb: 'Goat the way it’s cooked for fiestas back home.' },
-    { id: 'dagat', tagalog: 'Pagkaing-dagat', english: 'Seafood', blurb: 'Bangus (milkfish), tilapia, squid and shrimp, grilled, fried or simmered.' },
+    { id: 'dagat', tagalog: 'Pagkaing-dagat', english: 'Seafood', blurb: 'Bangus (milkfish), tilapia, tuna, squid and shrimp, grilled, fried or simmered.' },
     { id: 'gulay', tagalog: 'Gulay', english: 'Vegetables', blurb: 'Pinakbet, laing, chopsuey and vegetables in coconut milk.' },
     { id: 'pancit', tagalog: 'Pancit', english: 'Noodles', blurb: 'Noodles for long life, at every birthday and every party.' },
     { id: 'kanin', tagalog: 'Kanin', english: 'Rice', blurb: 'Nothing is ulam without rice.' },
@@ -44,11 +46,17 @@ export const TAG_LABELS: Record<Tag, string> = {
     soup: 'Soup'
 };
 
-/** full and half tray prices in dollars. 'MP' = market price. unit = sold by the piece */
+/**
+ * how a dish is sold for catering. A dish can have more than one: Pork Embutido comes
+ * by the piece and by the tray.
+ */
 export type TrayPrice = {
-    full: number | 'MP' | 'ask';
-    half: number | null;
-    unit?: string;
+    /** a full tray, in dollars. 'MP' = market price, quoted when you call */
+    full?: number | 'MP';
+    /** a half tray, in dollars */
+    half?: number;
+    /** sold one at a time: $3.95 per stick, $19.95 per pound */
+    each?: { price: number; per: 'piece' | 'stick' | 'pound' };
 };
 
 export type Dish = {
@@ -59,7 +67,7 @@ export type Dish = {
     description: string;
     category: CategoryId;
     tags?: Tag[];
-    /** catering tray price. dishes without one only appear on the menu page */
+    /** catering price. dishes without one only appear on the menu page */
     tray?: TrayPrice;
     /** a photo of this dish from the store, from src/data/photos.ts */
     photo?: string;
@@ -74,7 +82,7 @@ export const DISHES: Dish[] = [
         description: 'Sweet, smoky pork skewers basted and grilled to a sticky char. A best-seller since the store opened.',
         category: 'baboy',
         tags: ['favorite', 'grilled'],
-        tray: { full: 2.75, half: null, unit: 'per stick' },
+        tray: { each: { price: 3.95, per: 'stick' } },
         photo: 'porkBbq'
     },
     {
@@ -83,7 +91,7 @@ export const DISHES: Dish[] = [
         description: 'Chopped grilled pork with onions, chilies and calamansi, crisp at the edges. The most-talked-about dish in our reviews.',
         category: 'baboy',
         tags: ['favorite', 'spicy'],
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 80, half: 60 }
     },
     {
         id: 'pork-adobo',
@@ -91,7 +99,7 @@ export const DISHES: Dish[] = [
         description: 'Pork braised in vinegar, soy sauce, garlic, bay leaf and peppercorns until tender and glossy.',
         category: 'baboy',
         tags: ['favorite'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'lechon-kawali',
@@ -99,7 +107,7 @@ export const DISHES: Dish[] = [
         description: 'Pork belly boiled, then deep-fried until the skin shatters. Served with lechon sauce.',
         category: 'baboy',
         tags: ['favorite', 'fried'],
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 80, half: 60 }
     },
     {
         id: 'lechon-belly',
@@ -108,6 +116,7 @@ export const DISHES: Dish[] = [
         description: 'Pork belly rolled around lemongrass and aromatics, then roasted until the skin crackles.',
         category: 'baboy',
         tags: ['favorite'],
+        tray: { each: { price: 19.95, per: 'pound' } },
         photo: 'lechonBellyRolls'
     },
     {
@@ -116,7 +125,7 @@ export const DISHES: Dish[] = [
         description: 'A whole pork knuckle, simmered then deep-fried golden. Comes with soy-vinegar dip.',
         category: 'baboy',
         tags: ['favorite', 'fried'],
-        tray: { full: 11.95, half: null, unit: 'per piece' }
+        tray: { each: { price: 20, per: 'piece' } }
     },
     {
         id: 'bicol-express',
@@ -124,7 +133,7 @@ export const DISHES: Dish[] = [
         description: 'Pork simmered in coconut milk with chilies and shrimp paste. Rich, creamy and spicy.',
         category: 'baboy',
         tags: ['favorite', 'spicy', 'gata'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 80, half: 60 }
     },
     {
         id: 'pork-dinuguan',
@@ -133,7 +142,7 @@ export const DISHES: Dish[] = [
         description: 'Pork stewed in a dark, savory sauce of pork blood, vinegar and garlic. Best with puto.',
         category: 'baboy',
         tags: ['favorite'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'inihaw-na-liempo',
@@ -141,7 +150,7 @@ export const DISHES: Dish[] = [
         description: 'Marinated pork belly grilled over high heat. Dip it in soy sauce, vinegar and chili.',
         category: 'baboy',
         tags: ['grilled'],
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 80, half: 60 }
     },
     {
         id: 'sinugba',
@@ -149,7 +158,7 @@ export const DISHES: Dish[] = [
         description: 'Visayan-style grilled pork (sugba means “to grill”), smoky and lightly charred.',
         category: 'baboy',
         tags: ['grilled'],
-        tray: { full: 55, half: 32.5 }
+        tray: { full: 80, half: 60 }
     },
     {
         id: 'lumpia-shanghai',
@@ -158,70 +167,99 @@ export const DISHES: Dish[] = [
         description: 'Thin, crisp egg rolls packed with seasoned ground pork. The first tray to empty at every party.',
         category: 'baboy',
         tags: ['fried'],
-        tray: { full: 50, half: 27.5 }
+        tray: { full: 70, half: 50 }
     },
     {
         id: 'pata-tim',
         name: 'Pata Tim',
         description: 'Pork leg braised slowly in soy sauce, sugar and star anise until it falls off the bone.',
         category: 'baboy',
-        tray: { full: 55, half: 32.5 }
+        tray: { full: 70, half: 50 }
     },
     {
         id: 'pork-menudo',
         name: 'Pork Menudo',
         description: 'Diced pork and liver in tomato sauce with potatoes and carrots.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'giniling-na-baboy',
         name: 'Giniling na Baboy',
         description: 'Ground pork sautéed with tomatoes, potatoes and carrots. A home-cooking classic.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 70, half: 50 }
     },
     {
         id: 'pork-igado',
         name: 'Pork Igado',
         description: 'Ilocano-style pork and liver sautéed with vinegar, soy sauce, peas and bell peppers.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'pork-asado',
         name: 'Pork Asado',
         description: 'Pork braised in a sweet-savory soy and tomato sauce.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
+        // on the party set menu, but not sold as its own tray
         id: 'pork-estofado',
         name: 'Pork Estofado',
         description: 'Pork braised in sweetened soy and vinegar with saba bananas and carrots.',
-        category: 'baboy',
-        tray: { full: 50, half: 30 }
+        category: 'baboy'
     },
     {
         id: 'pork-hamonado',
         name: 'Pork Hamonado',
         description: 'Pork simmered in pineapple juice and soy sauce until sweet and sticky.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
+    },
+    {
+        id: 'pork-humba',
+        name: 'Pork Humba',
+        description: 'Visayan braised pork, sweet and savory with soy sauce, vinegar, brown sugar and black beans.',
+        category: 'baboy',
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'pork-embutido',
         name: 'Pork Embutido',
         description: 'Filipino meatloaf: ground pork rolled around egg and sausage, then steamed and sliced.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55, each: { price: 16, per: 'piece' } }
     },
     {
         id: 'lechon-paksiw',
         name: 'Lechon Paksiw',
         description: 'Roast pork simmered in vinegar, garlic and lechon sauce. Sweet, tangy and comforting.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 80, half: 60 }
+    },
+    {
+        id: 'pork-binagoongan',
+        name: 'Pork Binagoongan',
+        description: 'Pork cooked down in sautéed shrimp paste (bagoong) with garlic and tomatoes. Salty, savory and made for rice.',
+        category: 'baboy',
+        tray: { full: 80, half: 60 }
+    },
+    {
+        id: 'bopis',
+        name: 'Bopis',
+        description: 'Pork lungs and heart, minced fine and sautéed with garlic, onions, tomatoes and chilies.',
+        category: 'baboy',
+        tags: ['spicy'],
+        tray: { full: 75, half: 55 }
+    },
+    {
+        id: 'pork-steak',
+        name: 'Pork Steak',
+        description: 'Pork slices in soy sauce and calamansi under soft onion rings: bistek, made with pork.',
+        category: 'baboy',
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'tokwat-baboy',
@@ -229,21 +267,29 @@ export const DISHES: Dish[] = [
         description: 'Fried tofu and tender pork tossed in a soy-vinegar dressing with onions.',
         category: 'baboy',
         tags: ['fried'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'pork-tocino',
         name: 'Pork Tocino',
         description: 'Sweet cured pork, caramelized in the pan. Breakfast with garlic rice and egg.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'pork-longanisa',
-        name: 'Pork Longanisa',
+        name: 'Pork Longganisa',
         description: 'Garlicky, slightly sweet Filipino pork sausage.',
         category: 'baboy',
-        tray: { full: 50, half: 30 }
+        tray: { full: 75, half: 55 }
+    },
+    {
+        id: 'crispy-ulo',
+        name: 'Crispy Ulo',
+        description: 'A whole pig’s head, simmered and then deep-fried until the skin crackles. A party centerpiece.',
+        category: 'baboy',
+        tags: ['fried'],
+        tray: { full: 'MP' }
     },
     {
         id: 'chicharon-bulaklak',
@@ -260,14 +306,22 @@ export const DISHES: Dish[] = [
         description: 'Chicken braised in vinegar, soy sauce, garlic and bay leaves. The national comfort food.',
         category: 'manok',
         tags: ['favorite'],
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 60, half: 45 }
+    },
+    {
+        id: 'chicken-bbq',
+        name: 'Chicken BBQ',
+        description: 'Chicken skewers basted with a sweet barbecue glaze and grilled.',
+        category: 'manok',
+        tags: ['grilled'],
+        tray: { each: { price: 3.95, per: 'stick' } }
     },
     {
         id: 'chicken-afritada',
         name: 'Chicken Afritada',
         description: 'Chicken stewed in tomato sauce with potatoes, carrots and bell peppers.',
         category: 'manok',
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'chicken-curry',
@@ -275,28 +329,21 @@ export const DISHES: Dish[] = [
         description: 'Filipino-style curry with coconut milk, potatoes and carrots. Mild and creamy.',
         category: 'manok',
         tags: ['gata'],
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'chicken-pastel',
         name: 'Chicken Pastel',
         description: 'Creamy chicken stew with sausage, mushrooms and vegetables.',
         category: 'manok',
-        tray: { full: 45, half: 27.5 }
-    },
-    {
-        id: 'chicken-empanada',
-        name: 'Chicken Empanada',
-        description: 'Golden turnovers filled with seasoned chicken and vegetables.',
-        category: 'manok',
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'chicken-teriyaki',
         name: 'Chicken Teriyaki',
         description: 'Chicken glazed in a sweet soy sauce. A safe bet for the kids’ table.',
         category: 'manok',
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 65, half: 50 }
     },
     {
         id: 'chicken-wings',
@@ -304,32 +351,32 @@ export const DISHES: Dish[] = [
         description: 'Crispy fried chicken wings.',
         category: 'manok',
         tags: ['fried'],
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 65, half: 50 }
     },
 
     // BAKA / BEEF
     {
         id: 'kare-kare-oxtail',
-        name: 'Kare-Kare',
+        name: 'Beef Kare-Kare',
         also: 'Oxtail',
         description: 'Oxtail in a thick, golden peanut sauce with eggplant, string beans and bok choy. Served with bagoong.',
         category: 'baka',
         tags: ['favorite'],
-        tray: { full: 70, half: 40 }
+        tray: { full: 110, half: 70 }
     },
     {
         id: 'beef-kaldereta',
         name: 'Beef Kaldereta',
         description: 'Beef stewed in a rich tomato sauce with liver spread, potatoes, carrots and bell peppers.',
         category: 'baka',
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
     },
     {
         id: 'beef-mechado',
         name: 'Beef Mechado',
         description: 'Beef braised in tomato sauce and soy with potatoes. Sunday-lunch food.',
         category: 'baka',
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
     },
     {
         id: 'beef-steak',
@@ -337,29 +384,29 @@ export const DISHES: Dish[] = [
         also: 'Bistek Tagalog',
         description: 'Thin-sliced beef in soy sauce and calamansi, topped with soft onion rings.',
         category: 'baka',
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
     },
     {
         id: 'beef-afritada',
         name: 'Beef Afritada',
         description: 'Beef stewed in tomato sauce with potatoes, carrots and bell peppers.',
         category: 'baka',
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
     },
     {
         id: 'beef-asado',
         name: 'Beef Asado',
         description: 'Beef braised in a sweet-savory soy and tomato sauce.',
         category: 'baka',
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
     },
     {
+        // on the party set menu, but not sold as its own tray
         id: 'beef-pochero',
         name: 'Beef Pochero',
         description: 'Beef stew with saba bananas, potatoes, cabbage and chickpeas in a tomato broth.',
         category: 'baka',
-        tags: ['soup'],
-        tray: { full: 70, half: 40 }
+        tags: ['soup']
     },
     {
         id: 'beef-papaitan',
@@ -367,14 +414,28 @@ export const DISHES: Dish[] = [
         description: 'A bold Ilocano soup of beef and tripe with a signature bitter (pait) edge.',
         category: 'baka',
         tags: ['soup'],
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
     },
     {
         id: 'beef-broccoli',
         name: 'Beef Broccoli',
         description: 'Tender beef and broccoli in a savory oyster sauce.',
         category: 'baka',
-        tray: { full: 70, half: 40 }
+        tray: { full: 95, half: 60 }
+    },
+    {
+        id: 'beef-pares',
+        name: 'Beef Pares',
+        description: 'Tender beef braised in a sweet soy and star anise sauce.',
+        category: 'baka',
+        tray: { full: 95, half: 60 }
+    },
+    {
+        id: 'beef-tapa',
+        name: 'Beef Tapa',
+        description: 'Thin slices of cured beef, pan-fried until caramelized at the edges.',
+        category: 'baka',
+        tray: { full: 100, half: 70 }
     },
 
     // KAMBING / GOAT
@@ -384,14 +445,14 @@ export const DISHES: Dish[] = [
         description: 'Goat stewed low and slow in a rich tomato gravy with potatoes and peppers.',
         category: 'kambing',
         tags: ['favorite'],
-        tray: { full: 70, half: 40 }
+        tray: { full: 100, half: 65 }
     },
     {
         id: 'adobong-kambing',
         name: 'Adobong Kambing',
         description: 'Goat braised adobo-style in vinegar, soy sauce and plenty of garlic.',
         category: 'kambing',
-        tray: { full: 70, half: 40 }
+        tray: { full: 100, half: 65 }
     },
 
     // PAGKAING-DAGAT / SEAFOOD
@@ -402,7 +463,7 @@ export const DISHES: Dish[] = [
         description: 'Whole squid grilled and glazed, finished with scallions and toasted garlic.',
         category: 'dagat',
         tags: ['grilled'],
-        tray: { full: 65, half: 37.5 },
+        tray: { full: 'MP' },
         photo: 'grilledSquid'
     },
     {
@@ -411,14 +472,14 @@ export const DISHES: Dish[] = [
         description: 'Milkfish marinated in vinegar and garlic, then fried crisp.',
         category: 'dagat',
         tags: ['fried'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 'MP' }
     },
     {
         id: 'rellenong-bangus',
         name: 'Rellenong Bangus',
         description: 'Milkfish deboned, stuffed with its own flesh sautéed with vegetables, then fried. A party showpiece.',
         category: 'dagat',
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 70 }
     },
     {
         id: 'broiled-milkfish',
@@ -427,15 +488,15 @@ export const DISHES: Dish[] = [
         description: 'Whole bangus broiled until smoky and flaky.',
         category: 'dagat',
         tags: ['grilled'],
-        tray: { full: 50, half: 30 }
+        tray: { each: { price: 17, per: 'piece' } }
     },
     {
+        // on the party set menu, but not sold as its own tray
         id: 'sinigang-na-hipon',
         name: 'Sinigang na Hipon',
         description: 'Shrimp in a sour tamarind broth with radish, string beans and greens.',
         category: 'dagat',
-        tags: ['soup'],
-        tray: { full: 65, half: 37.5 }
+        tags: ['soup']
     },
     {
         id: 'ginataang-hipon',
@@ -443,14 +504,14 @@ export const DISHES: Dish[] = [
         description: 'Shrimp simmered in coconut milk with garlic and ginger.',
         category: 'dagat',
         tags: ['gata'],
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 75, half: 55 }
     },
     {
         id: 'adobong-pusit',
         name: 'Adobong Pusit',
         description: 'Squid cooked adobo-style in its own ink with vinegar and garlic.',
         category: 'dagat',
-        tray: { full: 50, half: 30 }
+        tray: { full: 100, half: 70 }
     },
     {
         id: 'fish-escabeche',
@@ -458,22 +519,14 @@ export const DISHES: Dish[] = [
         also: 'Tilapia',
         description: 'Fried tilapia in a sweet-and-sour sauce with peppers and ginger.',
         category: 'dagat',
-        tray: { full: 50, half: 30 }
-    },
-    {
-        id: 'fish-adobo-sa-gata',
-        name: 'Fish Adobo sa Gata',
-        description: 'Fish braised adobo-style and finished with coconut milk.',
-        category: 'dagat',
-        tags: ['gata'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 70 }
     },
     {
         id: 'black-bean-fish-fillet',
         name: 'Black Bean Fish Fillet',
         description: 'Fish fillet in a savory fermented black bean (tausi) sauce.',
         category: 'dagat',
-        tray: { full: 50, half: 30 }
+        tray: { full: 70, half: 50 }
     },
     {
         id: 'sweet-sour-fish-fillet',
@@ -481,55 +534,64 @@ export const DISHES: Dish[] = [
         description: 'Crispy fish fillet with sweet-and-sour sauce and vegetables.',
         category: 'dagat',
         tags: ['fried'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 70, half: 50 }
     },
     {
-        id: 'tilapia',
-        name: 'Grilled or Fried Tilapia',
-        description: 'Whole tilapia, grilled or fried, however you like it.',
+        id: 'grilled-tilapia',
+        name: 'Grilled Tilapia',
+        description: 'Whole tilapia, grilled until smoky and flaky.',
         category: 'dagat',
-        tray: { full: 50, half: 30 }
+        tags: ['grilled'],
+        tray: { full: 70 }
+    },
+    {
+        id: 'fried-tilapia',
+        name: 'Fried Tilapia',
+        description: 'Whole tilapia, fried until the skin is crisp.',
+        category: 'dagat',
+        tags: ['fried'],
+        tray: { full: 70 }
     },
     {
         id: 'grilled-tuna',
         name: 'Grilled Tuna',
-        description: 'Tuna grilled over high heat and basted until smoky.',
+        also: 'Panga (jaw) or belly',
+        description: 'Tuna jaw or belly, grilled over high heat and basted until smoky.',
         category: 'dagat',
         tags: ['grilled'],
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 'MP' }
     },
     {
         id: 'baked-tuna',
         name: 'Baked Tuna',
         description: 'Oven-baked tuna, seasoned and tender.',
         category: 'dagat',
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 'MP' }
     },
     {
-        id: 'grilled-salmon',
-        name: 'Grilled Salmon',
-        description: 'Salmon grilled and glazed.',
+        id: 'kare-kare-seafood',
+        name: 'Kare-Kare Seafood',
+        description: 'Seafood in a thick, golden peanut sauce with vegetables. Served with bagoong.',
         category: 'dagat',
-        tags: ['grilled'],
-        tray: { full: 65, half: 37.5 }
+        tray: { full: 95, half: 60 }
     },
 
     // GULAY / VEGETABLES
     {
         id: 'fried-veg-lumpia',
-        name: 'Vegetable Lumpia',
+        name: 'Fried Vegetable Lumpia',
         also: 'Lumpiang gulay',
         description: 'Crisp spring rolls stuffed with sautéed vegetables. Dip in spiced vinegar.',
         category: 'gulay',
         tags: ['favorite', 'fried'],
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 45 }
     },
     {
         id: 'pinakbet',
         name: 'Pinakbet',
         description: 'Ilocano mixed vegetables (squash, eggplant, okra, bitter melon, string beans) with shrimp paste.',
         category: 'gulay',
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 45 }
     },
     {
         id: 'laing',
@@ -537,7 +599,7 @@ export const DISHES: Dish[] = [
         description: 'Taro leaves slow-cooked in coconut milk with chilies, from Bicol.',
         category: 'gulay',
         tags: ['gata', 'spicy'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 60, half: 50 }
     },
     {
         id: 'ginataang-langka',
@@ -545,7 +607,7 @@ export const DISHES: Dish[] = [
         description: 'Young jackfruit simmered in coconut milk.',
         category: 'gulay',
         tags: ['gata'],
-        tray: { full: 45, half: 27.5 }
+        tray: { full: 55, half: 45 }
     },
     {
         id: 'ginataang-sitaw-kalabasa',
@@ -553,35 +615,42 @@ export const DISHES: Dish[] = [
         description: 'String beans and squash in coconut milk.',
         category: 'gulay',
         tags: ['gata'],
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 45 }
     },
     {
         id: 'chopsuey',
         name: 'Chopsuey',
         description: 'Stir-fried mixed vegetables in a light, savory sauce.',
         category: 'gulay',
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 45 }
     },
     {
         id: 'ampalaya-con-carne',
         name: 'Ampalaya con Carne',
         description: 'Bitter melon stir-fried with beef. An acquired taste you’ll come to love.',
         category: 'gulay',
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 45 }
     },
     {
+        id: 'munggo',
+        name: 'Munggo',
+        description: 'Mung beans simmered into a hearty stew with garlic, tomatoes and greens.',
+        category: 'gulay',
+        tray: { full: 55, half: 45 }
+    },
+    {
+        // on the party set menu, but not sold as its own tray
         id: 'steamed-green-beans',
         name: 'Steamed Green Beans',
         description: 'Simple steamed green beans.',
-        category: 'gulay',
-        tray: { full: 40, half: 25 }
+        category: 'gulay'
     },
     {
+        // on the party set menu, but not sold as its own tray
         id: 'steamed-okra',
         name: 'Steamed Okra',
         description: 'Steamed okra, best with bagoong on the side.',
-        category: 'gulay',
-        tray: { full: 40, half: 25 }
+        category: 'gulay'
     },
 
     // PANCIT / NOODLES
@@ -591,118 +660,118 @@ export const DISHES: Dish[] = [
         description: 'Thick rice noodles in a seafood-rich annatto sauce, topped with shrimp, egg and chicharon.',
         category: 'pancit',
         tags: ['favorite'],
-        tray: { full: 50, half: 30 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'pancit-canton',
         name: 'Pancit Canton',
         description: 'Stir-fried egg noodles with vegetables, meat and a squeeze of calamansi.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'pancit-bihon',
         name: 'Pancit Bihon',
         description: 'Thin rice noodles stir-fried with vegetables and meat.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 40 }
     },
     {
         id: 'palabok',
         name: 'Palabok',
         description: 'Rice noodles under a shrimp-and-annatto gravy, with chicharon, egg and scallions.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'miki-bihon',
         name: 'Miki Bihon',
         description: 'Egg noodles and rice noodles stir-fried together.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 40 }
     },
     {
         id: 'bam-i',
         name: 'Bam-i',
         description: 'A Cebuano favorite: canton and sotanghon noodles tossed with meat and vegetables.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 55, half: 40 }
     },
     {
         id: 'sotanghon-canton',
         name: 'Sotanghon at Canton',
         description: 'Glass noodles and egg noodles stir-fried together.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'sotanghon-guisado',
         name: 'Sotanghon Guisado',
         description: 'Sautéed glass noodles with vegetables and meat.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 60, half: 45 }
     },
     {
         id: 'spaghetti',
         name: 'Filipino Spaghetti',
         description: 'Sweet-style spaghetti with sliced hot dogs and cheese. Every kid’s favorite party tray.',
         category: 'pancit',
-        tray: { full: 40, half: 25 }
+        tray: { full: 60, half: 45 }
     },
 
     // KANIN / RICE
+    {
+        id: 'jasmine-rice',
+        name: 'Jasmine White Rice',
+        description: 'Steamed jasmine rice.',
+        category: 'kanin',
+        tray: { full: 35, half: 25 }
+    },
     {
         id: 'garlic-fried-rice',
         name: 'Garlic Fried Rice',
         also: 'Sinangag',
         description: 'Rice fried with plenty of toasted garlic.',
         category: 'kanin',
-        tray: { full: 25, half: 17.5 }
+        tray: { full: 37.5, half: 27.5 }
     },
     {
         id: 'shanghai-fried-rice',
         name: 'Shanghai Fried Rice',
         description: 'Chinese-Filipino fried rice with egg and vegetables.',
         category: 'kanin',
-        tray: { full: 25, half: 17.5 }
+        tray: { full: 40, half: 30 }
     },
     {
         id: 'chicken-fried-rice',
         name: 'Chicken Fried Rice',
         description: 'Fried rice with chicken, egg and vegetables.',
         category: 'kanin',
-        tray: { full: 25, half: 17.5 }
+        tray: { full: 40, half: 30 }
     },
     {
         id: 'shrimp-fried-rice',
         name: 'Shrimp Fried Rice',
         description: 'Fried rice with shrimp, egg and vegetables.',
         category: 'kanin',
-        tray: { full: 25, half: 17.5 }
+        tray: { full: 40, half: 30 }
     },
     {
         id: 'vegetable-fried-rice',
         name: 'Vegetable Fried Rice',
         description: 'Fried rice with egg and mixed vegetables.',
         category: 'kanin',
-        tray: { full: 20, half: 15 }
-    },
-    {
-        id: 'jasmine-rice',
-        name: 'Jasmine White Rice',
-        description: 'Steamed jasmine rice.',
-        category: 'kanin',
-        tray: { full: 20, half: 15 }
+        tray: { full: 35, half: 25 }
     },
 
-    // MERIENDA / SNACKS & DESSERTS
+    // MERIENDA / SNACKS & DESSERTS (desserts come by the full tray only)
     {
         id: 'turon',
         name: 'Turon',
         description: 'Saba banana and jackfruit wrapped in a spring-roll wrapper and fried in caramelized sugar.',
         category: 'merienda',
         tags: ['favorite', 'fried'],
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     },
     {
         id: 'taho',
@@ -722,22 +791,22 @@ export const DISHES: Dish[] = [
         name: 'Leche Flan',
         description: 'Dense, silky caramel custard.',
         category: 'merienda',
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     },
     {
+        // on the party set menu, but not sold as its own tray
         id: 'cassava-cake',
         name: 'Cassava Cake',
         description: 'Baked grated cassava and coconut milk under a golden custard top.',
         category: 'merienda',
-        tags: ['gata'],
-        tray: { full: 'ask', half: null }
+        tags: ['gata']
     },
     {
         id: 'buko-pandan',
         name: 'Buko Pandan',
         description: 'Young coconut and pandan jelly in sweet cream. Served cold.',
         category: 'merienda',
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     },
     {
         id: 'ginataang-bilo-bilo',
@@ -745,42 +814,45 @@ export const DISHES: Dish[] = [
         description: 'Chewy rice balls, saba and jackfruit in warm, sweet coconut milk.',
         category: 'merienda',
         tags: ['gata'],
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     },
     {
         id: 'puto-cheese',
         name: 'Puto Cheese',
         description: 'Soft steamed rice cakes topped with cheese. Perfect with dinuguan.',
         category: 'merienda',
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     },
     {
         id: 'pitsi-pitsi',
         name: 'Pitsi-pitsi',
         description: 'Steamed cassava bites rolled in grated coconut.',
         category: 'merienda',
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     },
     {
+        // on the party set menu, but not sold as its own tray
         id: 'biko',
         name: 'Biko',
         also: 'Sweet rice',
         description: 'Sticky rice cooked in coconut milk and brown sugar, topped with latik.',
         category: 'merienda',
-        tags: ['gata'],
-        tray: { full: 'ask', half: null }
+        tags: ['gata']
     },
     {
         id: 'fruit-salad',
         name: 'Fruit Salad',
         description: 'Filipino-style fruit salad in sweet cream. The dessert at every Christmas table.',
         category: 'merienda',
-        tray: { full: 'ask', half: null }
+        tray: { full: 65 }
     }
 ];
 
 export const dishesIn = (category: CategoryId) => DISHES.filter((dish) => dish.category === category);
 export const dishById = (id: string) => DISHES.find((dish) => dish.id === id);
+
+/** how many dishes come by the full or half tray, for copy like "80 dishes by the tray" */
+export const TRAY_DISH_COUNT = DISHES.filter((dish) => typeof dish.tray?.full === 'number' || typeof dish.tray?.half === 'number').length;
 
 /** the favorites strip on the home and menu pages, in this order */
 export const FAVORITE_IDS = [
@@ -795,11 +867,11 @@ export const FAVORITE_IDS = [
 ];
 
 /**
- * the "12 trays for $449 + tax" party set, exactly as the store's party-tray menu
- * lists it. the menu says: you can only choose from this set, no changes, no exceptions.
+ * the "12 trays for $600 + tax" party set, exactly as the store's 2026 party package
+ * menu lists it. the menu says: selections only from this menu, no exceptions.
  */
 export const PARTY_SET = {
-    price: 449,
+    price: 600,
     trays: 12,
     slots: [
         {
@@ -834,8 +906,7 @@ export const PARTY_SET = {
                 'Broiled Milkfish',
                 'Daing na Bangus',
                 'Fish Escabeche',
-                'Inihaw na Isda (Tilapia)',
-                'Inihaw na Isda (Tuna)',
+                'Inihaw na Isda',
                 'Sinigang na Hipon',
                 'Sweet & Sour Fish Fillet'
             ]
@@ -852,7 +923,7 @@ export const PARTY_SET = {
             label: 'Appetizer',
             tagalog: 'Pampagana',
             count: 1,
-            options: ['Chicken Wings', 'Egg Rolls (Lumpia Shanghai)', 'Fried Vegetable Lumpia', 'Pork BBQ (20 pcs)']
+            options: ['Chicken Wings', 'Egg Rolls (Lumpia Shanghai)', 'Fried Vegetable Lumpia', 'Pork BBQ']
         },
         {
             id: 'noodles',
@@ -883,7 +954,7 @@ export const PARTY_SET = {
             label: 'Rice',
             tagalog: 'Kanin',
             count: 2,
-            options: ['Chicken Fried Rice', 'Garlic Fried Rice', 'Shanghai Fried Rice', 'Shrimp Fried Rice', 'Vegetable Fried Rice', 'Plain White Rice']
+            options: ['Jasmine White Rice', 'Chicken Fried Rice', 'Garlic Fried Rice', 'Shanghai Fried Rice', 'Shrimp Fried Rice', 'Vegetable Fried Rice']
         }
     ]
 } as const;

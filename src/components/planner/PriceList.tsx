@@ -16,8 +16,8 @@ function PriceButton({ label, price, onAdd, describe }: { label: string; price: 
 }
 
 function DishRow({ dish, add }: { dish: Dish; add: (item: LineItem) => void }) {
-    const tray = dish.tray;
-    if (!tray) return null;
+    if (!dish.tray) return null;
+    const { full, half, each } = dish.tray;
 
     return (
         <li className="flex flex-col gap-3 border-b border-line-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
@@ -29,32 +29,30 @@ function DishRow({ dish, add }: { dish: Dish; add: (item: LineItem) => void }) {
                 <p className="mt-0.5 text-[0.93rem] leading-relaxed text-ink-3">{dish.description}</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
-                {tray.unit && typeof tray.full === 'number' && (
-                    <>
-                        <PriceButton
-                            label={tray.unit}
-                            price={money(tray.full)}
-                            onAdd={() => add(unitItem(dish.id, 1))}
-                            describe={`Add one ${dish.name} (${money(tray.full)} ${tray.unit}) to my list`}
-                        />
-                        {dish.id === 'pork-bbq' && (
-                            <PriceButton
-                                label="10 sticks"
-                                price={money(tray.full * 10)}
-                                onAdd={() => add(unitItem(dish.id, 10))}
-                                describe={`Add ten ${dish.name} sticks (${money(tray.full * 10)}) to my list`}
-                            />
-                        )}
-                    </>
+                {each && (
+                    <PriceButton
+                        label={`Per ${each.per}`}
+                        price={money(each.price)}
+                        onAdd={() => add(unitItem(dish.id, 1))}
+                        describe={`Add one ${dish.name} (${money(each.price)} per ${each.per}) to my list`}
+                    />
                 )}
-                {!tray.unit && typeof tray.full === 'number' && (
-                    <PriceButton label="Full" price={money(tray.full)} onAdd={() => add(trayItem(dish.id, 'full'))} describe={`Add a full tray of ${dish.name} (${money(tray.full)}) to my list`} />
+                {each?.per === 'stick' && (
+                    <PriceButton
+                        label="10 sticks"
+                        price={money(each.price * 10)}
+                        onAdd={() => add(unitItem(dish.id, 10))}
+                        describe={`Add ten ${dish.name} sticks (${money(each.price * 10)}) to my list`}
+                    />
                 )}
-                {!tray.unit && typeof tray.half === 'number' && (
-                    <PriceButton label="Half" price={money(tray.half)} onAdd={() => add(trayItem(dish.id, 'half'))} describe={`Add a half tray of ${dish.name} (${money(tray.half)}) to my list`} />
+                {typeof full === 'number' && (
+                    <PriceButton label="Full" price={money(full)} onAdd={() => add(trayItem(dish.id, 'full'))} describe={`Add a full tray of ${dish.name} (${money(full)}) to my list`} />
                 )}
-                {tray.full === 'ask' && (
-                    <PriceButton label="Tray" price="Ask us" onAdd={() => add(askItem(dish.id))} describe={`Add a tray of ${dish.name} (price by phone) to my list`} />
+                {typeof half === 'number' && (
+                    <PriceButton label="Half" price={money(half)} onAdd={() => add(trayItem(dish.id, 'half'))} describe={`Add a half tray of ${dish.name} (${money(half)}) to my list`} />
+                )}
+                {full === 'MP' && (
+                    <PriceButton label="Tray" price="Market price" onAdd={() => add(askItem(dish.id))} describe={`Add a tray of ${dish.name} (market price, quoted when you call) to my list`} />
                 )}
             </div>
         </li>
@@ -71,7 +69,7 @@ export default function PriceList() {
                 <h3 id="price-list-title" className="display text-[1.9rem] sm:text-[2.2rem]">
                     Trays by the dish
                 </h3>
-                <p className="text-[0.95rem] text-ink-3">Full and half trays, before tax</p>
+                <p className="text-[0.95rem] text-ink-3">Prices before tax</p>
             </div>
 
             <nav aria-label="Tray categories" className="no-scrollbar -mx-5 mt-5 overflow-x-auto border-y border-line px-5 sm:mx-0 sm:px-0">

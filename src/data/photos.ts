@@ -125,12 +125,6 @@ export const PHOTOS = {
         alt: 'A chocolate cake with a candle shaped like the number 10, for the store’s tenth anniversary',
         caption: 'Ten years in Elmhurst, April 2024',
         focus: '50% 45%'
-    },
-    woodsideStorefront: {
-        src: '/images/store/woodside-storefront.webp',
-        alt: 'The red Sariling Atin storefront on Roosevelt Avenue in Woodside, with balikbayan box and pera padala signs',
-        caption: 'Our Woodside branch on Roosevelt Ave',
-        focus: '50% 40%'
     }
 } satisfies Record<string, PhotoInfo>;
 

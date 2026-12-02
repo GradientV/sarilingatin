@@ -1,0 +1,17 @@
+{
+    "wordmark": {
+        "src": "/brand/logo-wordmark.webp",
+        "w": 611,
+        "h": 150
+    },
+    "full": {
+        "src": "/brand/logo.png",
+        "w": 600,
+        "h": 448
+    },
+    "reverse": {
+        "src": "/brand/logo-reverse.webp",
+        "w": 480,
+        "h": 358
+    }
+}
