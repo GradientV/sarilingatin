@@ -479,7 +479,8 @@ export const DISHES: Dish[] = [
         name: 'Rellenong Bangus',
         description: 'Milkfish deboned, stuffed with its own flesh sautéed with vegetables, then fried. A party showpiece.',
         category: 'dagat',
-        tray: { full: 70 }
+        // $90 per the client's portal request of Dec 2, 2026 (the 2026 menu said $70)
+        tray: { full: 90 }
     },
     {
         id: 'broiled-milkfish',
